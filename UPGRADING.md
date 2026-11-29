@@ -1,6 +1,19 @@
 Upgrading Hashie
 ================
 
+### Upgrading to 6.1.0
+
+#### Mash#prefix_method? is deprecated
+
+`Hashie::Mash#prefix_method?` now logs a deprecation warning, and it will be removed in 7.0.0. Hashie hasn't called it since 3.0.0. To check whether a name such as `name?` refers to a key, chop its suffix and call `key?`:
+
+```ruby
+mash = Hashie::Mash.new(name: 'Ada')
+mash.key?('name?'.chop) # => true
+```
+
+See [#673](https://github.com/hashie/hashie/pull/673) for more information.
+
 ### Upgrading to 6.0.0
 
 #### YAML loading no longer evaluates ERB by default

@@ -481,11 +481,17 @@ module Hashie
       end
     end
 
+    # @deprecated Hashie doesn't call it, and it will be removed in 7.0.0.
+    #   To check for a key, chop the suffix and call {#key?}.
     # @example Recognize suffix methods for existing keys
     #   mash = Hashie::Mash.new(name: 'Ada')
     #   mash.prefix_method?(:name?) # => true
     #   mash.prefix_method?(:missing?) # => false
     def prefix_method?(method_name)
+      Hashie.logger.warn(
+        "#{self.class}#prefix_method? is deprecated and will be removed in Hashie 7.0.0. " \
+        'Chop the suffix and call #key? instead.'
+      )
       method_name = method_name.to_s
       method_name.end_with?(*ALLOWED_SUFFIXES) && key?(method_name.chop)
     end
