@@ -112,3 +112,29 @@ duel 'DeepFind and DeepFetch: nested keys' do
   @hash.deep_fetch('owner', 'login')
   @hash.deep_fetch('licenses', 1, 'spdx_id')
 end
+
+duel 'DeepFind: every match in 50 nested JSON responses' do
+  once { @hash = DeepHash.new(repositories) }
+  @hash.deep_find_all('login')
+end
+
+# Rash reorders its patterns by how often they match, once every
+# optimize_every reads. That's turned off, so every iteration does the
+# same work.
+RASH_PATTERNS = { /^hello/ => 'greeting', /world$/ => 'place', 1..10 => 'small', 'exact' => 'key' }.freeze
+
+duel 'Rash: look up a String by Regexp' do
+  once do
+    @rash = Hashie::Rash.new(RASH_PATTERNS)
+    @rash.optimize_every = Float::INFINITY
+  end
+  @rash['hello there']
+end
+
+duel 'Rash: look up a number by Range' do
+  once do
+    @rash = Hashie::Rash.new(RASH_PATTERNS)
+    @rash.optimize_every = Float::INFINITY
+  end
+  @rash[5]
+end

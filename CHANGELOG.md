@@ -14,6 +14,7 @@ Any violations of this scheme are considered to be bugs.
 
 * [#659](https://github.com/hashie/hashie/pull/659): Added performance regression guards for pull requests, with [Duel](https://github.com/sferik/duel-ruby) - [@thomasklemm](https://github.com/thomasklemm).
 * [#660](https://github.com/hashie/hashie/pull/660): Added a Duel job under ZJIT next to the YJIT one - [@thomasklemm](https://github.com/thomasklemm).
+* [#666](https://github.com/hashie/hashie/pull/666): Added Duel benchmarks for large inputs, `Mash#dup` and Rash - [@sferik](https://github.com/sferik).
 * [#668](https://github.com/hashie/hashie/pull/668): Added a Duel job with the interpreter next to the YJIT and ZJIT ones - [@thomasklemm](https://github.com/thomasklemm).
 * Your contribution here.
 
