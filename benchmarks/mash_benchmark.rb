@@ -84,3 +84,27 @@ duel 'Mash#to_hash: 50 nested Mashes' do
   once { @mash = Hashie::Mash.new(repositories) }
   @mash.to_hash
 end
+
+duel 'Mash#to_hash: a nested Mash with Symbol keys' do
+  once { @mash = Hashie::Mash.new(repository) }
+  @mash.to_hash(symbolize_keys: true)
+end
+
+duel 'Mash#to_json: a nested Mash' do
+  once { @mash = Hashie::Mash.new(repository) }
+  @mash.to_json
+end
+
+duel 'Mash: fetch, key? and values_at' do
+  once { @mash = Hashie::Mash.new(repository) }
+  @mash.fetch(:name)
+  @mash.key?(:archived)
+  @mash.values_at(:id, :full_name, :homepage)
+end
+
+duel 'Mash: slice, except and select' do
+  once { @mash = Hashie::Mash.new(repository) }
+  @mash.slice(:id, :name, :owner)
+  @mash.except(:owner, :licenses)
+  @mash.select { |key, _| key.start_with?('s') }
+end

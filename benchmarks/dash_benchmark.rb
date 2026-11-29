@@ -94,3 +94,13 @@ duel 'Dash.new: coerced nested Dashes' do
   once { @attributes = JSON.parse(REPOSITORY_JSON, symbolize_names: true).slice(:id, :owner, :licenses).freeze }
   NestedRepositoryDash.new(@attributes)
 end
+
+duel 'Dash#to_h: set properties and defaults' do
+  once { @dash = RepositoryDash.new(repository_attributes(:id, :name, :full_name, :description)) }
+  @dash.to_h
+end
+
+duel 'Dash#merge: two properties' do
+  once { @dash = RepositoryDash.new(repository_attributes(:id, :name, :full_name, :description)) }
+  @dash.merge(description: 'A first repository', stargazers_count: 81)
+end
