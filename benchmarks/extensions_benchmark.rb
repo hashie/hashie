@@ -94,6 +94,17 @@ duel 'IndifferentAccess: write String and Symbol keys' do
   @hash.store(:stargazers_count, 81)
 end
 
+# Both convert nested hashes in place, so every iteration gets its own.
+duel 'SymbolizeKeys: a nested JSON response' do |n|
+  hashes = untimed { Array.new(n) { repository } }
+  hashes.each { |hash| Hashie::Extensions::SymbolizeKeys.symbolize_keys(hash) }
+end
+
+duel 'StringifyKeys: a nested JSON response' do |n|
+  hashes = untimed { Array.new(n) { repository.transform_keys(&:to_sym) } }
+  hashes.each { |hash| Hashie::Extensions::StringifyKeys.stringify_keys(hash) }
+end
+
 duel 'DeepFind and DeepFetch: nested keys' do
   once { @hash = DeepHash.new(repository) }
   @hash.deep_find('login')

@@ -88,6 +88,23 @@ describe Hashie::Extensions::SymbolizeKeys do
 
     describe '.symbolize_keys!' do
       it_behaves_like 'symbolize_keys!'
+
+      it 'extends a plain Hash with the module' do
+        expect(subject.symbolize_keys!({})).to be_a(described_class)
+      end
+
+      it 'does not extend a Hash whose class already defines symbolize_keys!' do
+        klass = Class.new(Hash) { def symbolize_keys!; end }
+        hash = subject.symbolize_keys!(klass['a', 1])
+        expect(hash).not_to be_a(described_class)
+        expect(hash).to eq(a: 1)
+      end
+
+      it 'makes symbolize_keys! a real method on a nested Mash' do
+        mash = Hashie::Mash.new('b' => 1)
+        subject.symbolize_keys!('a' => mash)
+        expect(mash.symbolize_keys!).to equal(mash)
+      end
     end
   end
 

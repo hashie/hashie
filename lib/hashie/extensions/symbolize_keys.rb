@@ -81,6 +81,16 @@ module Hashie
         end
         private :_symbolize_keys_recursively!
 
+        # Whether the hash already has symbolize_keys!, so it needn't be extended.
+        # Checking with respond_to? would make YJIT discard its compiled code
+        # on every call, because the extend that follows defines the method
+        # it just asked about. See https://github.com/hashie/hashie/issues/665
+        # @api private
+        def _symbolize_keys_defined?(hash)
+          hash.is_a?(Hashie::Extensions::SymbolizeKeys) || hash.class.method_defined?(:symbolize_keys!)
+        end
+        private :_symbolize_keys_defined?
+
         # Converts keys in a hash recursively to symbols, in place.
         #
         # @example Convert keys through Hashie's module function
@@ -92,7 +102,7 @@ module Hashie
         # @param [Hash] hash
         # @return [Hash] the passed hash with symbolized keys
         def symbolize_keys!(hash)
-          hash.extend(Hashie::Extensions::SymbolizeKeys) unless hash.respond_to?(:symbolize_keys!)
+          hash.extend(Hashie::Extensions::SymbolizeKeys) unless _symbolize_keys_defined?(hash)
           hash.keys.each do |k| # rubocop:disable Performance/HashEachMethods
             _symbolize_keys_recursively!(hash[k])
             hash[convert_key(k)] = hash.delete(k)
@@ -112,11 +122,7 @@ module Hashie
         # @param [Hash] hash
         # @return [Hash] a shallow copy with symbolized keys
         def symbolize_keys(hash)
-          copy = hash.dup
-          copy.extend(Hashie::Extensions::SymbolizeKeys) unless copy.respond_to?(:symbolize_keys!)
-          copy.tap do |new_hash|
-            symbolize_keys!(new_hash)
-          end
+          symbolize_keys!(hash.dup)
         end
 
         private
