@@ -27,6 +27,7 @@ Any violations of this scheme are considered to be bugs.
 * [#663](https://github.com/hashie/hashie/pull/663): Duel comments on a pull request with its report when the benchmarks pass too - [@thomasklemm](https://github.com/thomasklemm).
 * [#664](https://github.com/hashie/hashie/pull/664): Avoid creating comments for empty Danger reports - [@thomasklemm](https://github.com/thomasklemm).
 * [#670](https://github.com/hashie/hashie/pull/670): Convert only the merged keys in `IndifferentAccess#merge` and `#merge!`, not every key of the receiver - [@dblock](https://github.com/dblock).
+* [#671](https://github.com/hashie/hashie/pull/671): Find a Mash method's suffix from the last byte of its name - [@dblock](https://github.com/dblock).
 * Your contribution here.
 
 ### Deprecated

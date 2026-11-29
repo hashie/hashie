@@ -72,6 +72,12 @@ module Hashie
 
     ALLOWED_SUFFIXES = %w[? ! = _].freeze
 
+    # Each allowed suffix by its byte. A method name's last byte is enough
+    # to find its suffix, as every suffix is one ASCII character, and no
+    # byte of a character longer than one byte is ASCII.
+    SUFFIXES_BY_BYTE = ALLOWED_SUFFIXES.to_h { |suffix| [suffix.ord, suffix] }.freeze
+    private_constant :SUFFIXES_BY_BYTE
+
     # Loads YAML without evaluating ERB. Pass YamlErbParser explicitly to
     # evaluate templates from trusted files.
     #
@@ -585,8 +591,9 @@ module Hashie
 
     def _method_name_and_suffix(method_name)
       name = method_name.is_a?(Symbol) ? method_name.name : method_name.to_s
-      if name.end_with?(*ALLOWED_SUFFIXES)
-        [name[0..-2], name[-1]]
+      suffix = SUFFIXES_BY_BYTE[name.getbyte(-1)]
+      if suffix
+        [name[0..-2], suffix]
       else
         [method_name.is_a?(Symbol) ? method_name.to_s : name, nil]
       end
@@ -594,7 +601,7 @@ module Hashie
 
     def _method_suffix(method_name)
       method_name = method_name.is_a?(Symbol) ? method_name.name : method_name.to_s
-      method_name[-1] if method_name.end_with?(*ALLOWED_SUFFIXES)
+      SUFFIXES_BY_BYTE[method_name.getbyte(-1)]
     end
 
     protected

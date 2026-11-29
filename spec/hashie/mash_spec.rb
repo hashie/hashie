@@ -586,6 +586,25 @@ describe Hashie::Mash do
     end
   end
 
+  describe 'method suffixes on names with characters longer than one byte' do
+    subject(:mash) { described_class.new("\u540d" => 'open', "\u524d?" => 'key') }
+
+    # JRuby 10.1 raises `EncodingError` turning such a name ending in a
+    # suffix into a Symbol, before the Mash is called.
+    it 'reads, asks about and writes such keys as methods', if: RUBY_ENGINE == 'ruby' do
+      expect(mash.public_send("\u540d")).to eq('open')
+      expect(mash.public_send("\u540d?")).to be(true)
+      mash.public_send("\u540d=", 'closed')
+      expect(mash["\u540d"]).to eq('closed')
+      expect(mash.public_send("\u524d!")).to be_a(described_class)
+      expect(mash.respond_to?("\u524d_")).to be(true)
+    end
+
+    it 'reads a key ending in a suffix with brackets' do
+      expect(mash["\u524d?"]).to eq('key')
+    end
+  end
+
   describe '#respond_to?' do
     subject do
       described_class.new(abc: 'def')
