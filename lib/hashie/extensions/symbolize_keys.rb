@@ -92,7 +92,11 @@ module Hashie
         # @param [Hash] hash
         # @return [Hash] the passed hash with symbolized keys
         def symbolize_keys!(hash)
-          hash.extend(Hashie::Extensions::SymbolizeKeys) unless hash.respond_to?(:symbolize_keys!)
+          # Checking with respond_to? here would make YJIT discard its
+          # compiled code on every call, because the extend that follows
+          # defines the method it just asked about. See
+          # https://github.com/hashie/hashie/issues/665
+          hash.extend(Hashie::Extensions::SymbolizeKeys) unless hash.is_a?(Hashie::Extensions::SymbolizeKeys) || hash.class.method_defined?(:symbolize_keys!)
           hash.keys.each do |k| # rubocop:disable Performance/HashEachMethods
             _symbolize_keys_recursively!(hash[k])
             hash[convert_key(k)] = hash.delete(k)
@@ -113,7 +117,7 @@ module Hashie
         # @return [Hash] a shallow copy with symbolized keys
         def symbolize_keys(hash)
           copy = hash.dup
-          copy.extend(Hashie::Extensions::SymbolizeKeys) unless copy.respond_to?(:symbolize_keys!)
+          copy.extend(Hashie::Extensions::SymbolizeKeys) unless copy.is_a?(Hashie::Extensions::SymbolizeKeys) || copy.class.method_defined?(:symbolize_keys!)
           copy.tap do |new_hash|
             symbolize_keys!(new_hash)
           end

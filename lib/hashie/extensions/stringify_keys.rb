@@ -91,7 +91,11 @@ module Hashie
         # @param [Hash] hash
         # @return [Hash] the passed hash with stringified keys
         def stringify_keys!(hash)
-          hash.extend(Hashie::Extensions::StringifyKeys) unless hash.respond_to?(:stringify_keys!)
+          # Checking with respond_to? here would make YJIT discard its
+          # compiled code on every call, because the extend that follows
+          # defines the method it just asked about. See
+          # https://github.com/hashie/hashie/issues/665
+          hash.extend(Hashie::Extensions::StringifyKeys) unless hash.is_a?(Hashie::Extensions::StringifyKeys) || hash.class.method_defined?(:stringify_keys!)
           hash.keys.each do |k| # rubocop:disable Performance/HashEachMethods
             _stringify_keys_recursively!(hash[k])
             hash[k.to_s] = hash.delete(k)
@@ -112,7 +116,7 @@ module Hashie
         # @return [Hash] a shallow copy with stringified keys
         def stringify_keys(hash)
           copy = hash.dup
-          copy.extend(Hashie::Extensions::StringifyKeys) unless copy.respond_to?(:stringify_keys!)
+          copy.extend(Hashie::Extensions::StringifyKeys) unless copy.is_a?(Hashie::Extensions::StringifyKeys) || copy.class.method_defined?(:stringify_keys!)
           copy.tap do |new_hash|
             stringify_keys!(new_hash)
           end

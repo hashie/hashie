@@ -82,6 +82,17 @@ describe Hashie::Extensions::StringifyKeys do
 
     describe '.stringify_keys!' do
       it_behaves_like 'stringify_keys!'
+
+      it 'extends a plain Hash with the module' do
+        expect(subject.stringify_keys!({})).to be_a(described_class)
+      end
+
+      it 'does not extend a Hash whose class already defines stringify_keys!' do
+        klass = Class.new(Hash) { def stringify_keys!; end }
+        hash = subject.stringify_keys!(klass[:a, 1])
+        expect(hash).not_to be_a(described_class)
+        expect(hash).to eq('a' => 1)
+      end
     end
   end
 
