@@ -138,3 +138,13 @@ duel 'Rash: look up a number by Range' do
   end
   @rash[5]
 end
+
+duel 'IndifferentAccess#merge!: one key into a nested JSON response' do
+  once { @hash = IndifferentHash.new(repository) }
+  @hash.merge!(stargazers_count: 81)
+end
+
+duel 'IndifferentAccess#merge: one key into a nested JSON response' do
+  once { @hash = IndifferentHash.new(repository) }
+  @hash.merge(stargazers_count: 81)
+end
