@@ -9,6 +9,11 @@ duel 'Mash.new: a nested JSON response' do
   Hashie::Mash.new(@repository)
 end
 
+duel 'Mash.new: 50 nested JSON responses' do
+  once { @repositories = repositories }
+  Hashie::Mash.new(@repositories)
+end
+
 duel 'Mash: read keys as methods' do
   once { @mash = Hashie::Mash.new(repository) }
   @mash.name
@@ -30,6 +35,11 @@ duel 'Mash: read keys with [] and dig' do
   @mash.dig(:owner, :login)
 end
 
+duel 'Mash: read a missing key as a method' do
+  once { @mash = Hashie::Mash.new(repository) }
+  @mash.missing
+end
+
 duel 'Mash: write new keys as methods' do |n|
   mashes = untimed { Array.new(n) { Hashie::Mash.new } }
   mashes.each { |mash| mash.name = 'Hello-World' }
@@ -38,6 +48,14 @@ end
 duel 'Mash: overwrite a key as a method' do
   once { @mash = Hashie::Mash.new(repository) }
   @mash.description = 'A first repository'
+end
+
+duel 'Mash: write a nested Hash as a method' do
+  once do
+    @mash = Hashie::Mash.new(repository)
+    @owner = repository.fetch('owner').freeze
+  end
+  @mash.owner = @owner
 end
 
 duel 'Mash: respond_to? a key, a suffix and a missing name' do
@@ -52,7 +70,17 @@ duel 'Mash#deep_merge: a nested update' do
   @mash.deep_merge(UPDATE)
 end
 
+duel 'Mash#dup: a nested Mash' do
+  once { @mash = Hashie::Mash.new(repository) }
+  @mash.dup
+end
+
 duel 'Mash#to_hash: a nested Mash' do
   once { @mash = Hashie::Mash.new(repository) }
+  @mash.to_hash
+end
+
+duel 'Mash#to_hash: 50 nested Mashes' do
+  once { @mash = Hashie::Mash.new(repositories) }
   @mash.to_hash
 end
