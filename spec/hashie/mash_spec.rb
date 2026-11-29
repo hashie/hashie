@@ -668,6 +668,11 @@ describe Hashie::Mash do
     it 'is false for an unset key with an allowed suffix' do
       expect(subject.send(:prefix_method?, 'xyz?')).to be false
     end
+
+    it 'warns that it is deprecated' do
+      subject.prefix_method?('abc?')
+      expect(logger_output).to include('Hashie::Mash#prefix_method? is deprecated and will be removed in Hashie 7.0.0.')
+    end
   end
 
   describe '#extractable_options?' do

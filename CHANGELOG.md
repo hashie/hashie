@@ -29,6 +29,7 @@ Any violations of this scheme are considered to be bugs.
 
 ### Deprecated
 
+* [#673](https://github.com/hashie/hashie/pull/673): Deprecated `Mash#prefix_method?`, which Hashie hasn't called since 3.0.0 - [@dblock](https://github.com/dblock).
 * Your contribution here.
 
 ### Removed
