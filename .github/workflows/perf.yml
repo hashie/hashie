@@ -20,13 +20,14 @@ permissions: {}
 
 jobs:
   duel:
-    name: Duel (${{ matrix.entry.jit }})
+    name: Duel (${{ matrix.entry.report }})
     strategy:
       fail-fast: false
       matrix:
         entry:
-          - { jit: yjit }
-          - { jit: zjit }
+          - { jit: none, report: Interpreter }
+          - { jit: yjit, report: YJIT }
+          - { jit: zjit, report: ZJIT }
     uses: sferik/duel-ruby/.github/workflows/duel.yml@3c0c99d95dc2d5620f59e4bb298179422086adf7 # v0.3.1
     permissions:
       contents: read
@@ -34,5 +35,5 @@ jobs:
     with:
       ruby-version: "4.0"
       jit: ${{ matrix.entry.jit }}
-      report: ${{ matrix.entry.jit }}
+      report: ${{ matrix.entry.report }}
       gemfile: gemfiles/duel.gemfile
