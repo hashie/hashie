@@ -80,6 +80,16 @@ module Hashie
         end
         private :_stringify_keys_recursively!
 
+        # Whether the hash already has stringify_keys!, so it needn't be extended.
+        # Checking with respond_to? would make YJIT discard its compiled code
+        # on every call, because the extend that follows defines the method
+        # it just asked about. See https://github.com/hashie/hashie/issues/665
+        # @api private
+        def _stringify_keys_defined?(hash)
+          hash.is_a?(Hashie::Extensions::StringifyKeys) || hash.class.method_defined?(:stringify_keys!)
+        end
+        private :_stringify_keys_defined?
+
         # Converts all keys in a hash recursively to strings, in place.
         #
         # @example Convert keys through Hashie's module function
@@ -91,11 +101,7 @@ module Hashie
         # @param [Hash] hash
         # @return [Hash] the passed hash with stringified keys
         def stringify_keys!(hash)
-          # Checking with respond_to? here would make YJIT discard its
-          # compiled code on every call, because the extend that follows
-          # defines the method it just asked about. See
-          # https://github.com/hashie/hashie/issues/665
-          hash.extend(Hashie::Extensions::StringifyKeys) unless hash.is_a?(Hashie::Extensions::StringifyKeys) || hash.class.method_defined?(:stringify_keys!)
+          hash.extend(Hashie::Extensions::StringifyKeys) unless _stringify_keys_defined?(hash)
           hash.keys.each do |k| # rubocop:disable Performance/HashEachMethods
             _stringify_keys_recursively!(hash[k])
             hash[k.to_s] = hash.delete(k)
@@ -115,11 +121,7 @@ module Hashie
         # @param [Hash] hash
         # @return [Hash] a shallow copy with stringified keys
         def stringify_keys(hash)
-          copy = hash.dup
-          copy.extend(Hashie::Extensions::StringifyKeys) unless copy.is_a?(Hashie::Extensions::StringifyKeys) || copy.class.method_defined?(:stringify_keys!)
-          copy.tap do |new_hash|
-            stringify_keys!(new_hash)
-          end
+          stringify_keys!(hash.dup)
         end
       end
 
