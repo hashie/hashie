@@ -102,6 +102,60 @@ describe Hashie::Extensions::IndifferentAccess do
     end
   end
 
+  describe '#merge and #merge! of a few keys' do
+    let(:klass) do
+      Class.new(Hash) do
+        include Hashie::Extensions::MergeInitializer
+        include Hashie::Extensions::IndifferentAccess
+      end
+    end
+    let(:indifferent_hash) { klass.new(name: 'Ada', age: 36, owner: { login: 'ada' }) }
+    let(:hash_like) { Struct.new(:to_hash).new({ age: 37 }) }
+
+    %i[merge merge!].each do |method|
+      describe "##{method}" do
+        it 'converts the merged keys and nested hashes, keeping key order' do
+          merged = indifferent_hash.public_send(method, { age: 37, city: 'London' }, 'pet' => { kind: 'cat' })
+
+          expect(merged.keys).to eq(%w[name age owner city pet])
+          expect(merged[:age]).to eq(37)
+          expect(merged['pet'][:kind]).to eq('cat')
+          expect(merged['pet']).to be_indifferent_access
+        end
+
+        it 'merges an object that converts to a Hash' do
+          expect(indifferent_hash.public_send(method, hash_like)['age']).to eq(37)
+        end
+
+        it 'resolves conflicts with a block' do
+          merged = indifferent_hash.public_send(method, 'age' => 1) { |_key, old, new| old + new }
+
+          expect(merged['age']).to eq(37)
+          expect(merged.keys).to eq(%w[name age owner])
+        end
+
+        it 'leaves the other keys alone' do
+          owner = indifferent_hash['owner']
+          expect(indifferent_hash).not_to receive(:convert!)
+
+          expect(indifferent_hash.public_send(method, age: 37)['owner']).to equal(owner)
+        end
+      end
+    end
+
+    it 'merges in place' do
+      expect(indifferent_hash.merge!(age: 37)).to equal(indifferent_hash)
+      expect(indifferent_hash['age']).to eq(37)
+    end
+
+    it 'merges into a copy' do
+      merged = indifferent_hash.merge(age: 37)
+
+      expect(merged).not_to equal(indifferent_hash)
+      expect(indifferent_hash['age']).to eq(36)
+    end
+  end
+
   describe '.inject' do
     it 'injects indifferent access into a duplicate of the hash, leaving the original untouched' do
       hash = { cat: 'meow' }

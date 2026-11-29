@@ -26,6 +26,7 @@ Any violations of this scheme are considered to be bugs.
 * [#662](https://github.com/hashie/hashie/pull/662): Read each value once in `Hashie::Hash#to_hash` - [@thomasklemm](https://github.com/thomasklemm).
 * [#663](https://github.com/hashie/hashie/pull/663): Duel comments on a pull request with its report when the benchmarks pass too - [@thomasklemm](https://github.com/thomasklemm).
 * [#664](https://github.com/hashie/hashie/pull/664): Avoid creating comments for empty Danger reports - [@thomasklemm](https://github.com/thomasklemm).
+* [#670](https://github.com/hashie/hashie/pull/670): Convert only the merged keys in `IndifferentAccess#merge` and `#merge!`, not every key of the receiver - [@dblock](https://github.com/dblock).
 * Your contribution here.
 
 ### Deprecated

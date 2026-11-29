@@ -209,11 +209,17 @@ module Hashie
       #   merged[:age] # => 42
       #   merged.indifferent_access? # => true
       #   hash.key?(:age) # => false
-      def merge(*args)
-        result = super
-        return IndifferentAccess.inject!(result) if _hash_lacking_indifference?(result)
-
-        result.convert!
+      def merge(*args, &block)
+        # A block, or an argument that only converts to a Hash, merges
+        # everything first and then converts the whole result.
+        converting_all = block || !args.all?(::Hash)
+        result = converting_all ? super : super()
+        if _hash_lacking_indifference?(result)
+          IndifferentAccess.inject!(result)
+        elsif converting_all
+          result.convert!
+        end
+        converting_all ? result : result.merge!(*args)
       end
 
       # @example Merge and normalize in place
@@ -221,8 +227,11 @@ module Hashie
       #   hash.merge!(age: 42)
       #   hash['age'] # => 42
       #   hash.keys.sort # => ['age', 'name']
-      def merge!(*)
-        super.convert!
+      def merge!(*args, &block)
+        return super.convert! if block || !args.all?(::Hash)
+
+        args.each { |hash| indifferent_update(hash) }
+        self
       end
 
       # @example Export a regular hash, preserving its default
