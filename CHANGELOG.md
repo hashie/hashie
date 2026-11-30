@@ -43,6 +43,7 @@ Any violations of this scheme are considered to be bugs.
 
 * [#657](https://github.com/hashie/hashie/pull/657): Fixed release preparation specs failing whenever `CHANGELOG.md` has pending entries - [@dblock](https://github.com/dblock).
 * [#667](https://github.com/hashie/hashie/pull/667): Stopped `SymbolizeKeys` and `StringifyKeys` from recompiling under YJIT on every call - [@sferik](https://github.com/sferik).
+* [#674](https://github.com/hashie/hashie/pull/674): Fixed Mash reading a `_` suffix from the last byte of a Shift_JIS, Big5 or GBK character - [@thomasklemm](https://github.com/thomasklemm).
 * Your contribution here.
 
 ### Security
