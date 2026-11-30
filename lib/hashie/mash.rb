@@ -72,9 +72,7 @@ module Hashie
 
     ALLOWED_SUFFIXES = %w[? ! = _].freeze
 
-    # Each allowed suffix by its byte. A method name's last byte is enough
-    # to find its suffix, as every suffix is one ASCII character, and no
-    # byte of a character longer than one byte is ASCII.
+    # A character longer than one byte can end in the byte of `_` without being a suffix.
     SUFFIXES_BY_BYTE = ALLOWED_SUFFIXES.to_h { |suffix| [suffix.ord, suffix] }.freeze
     private_constant :SUFFIXES_BY_BYTE
 
@@ -598,7 +596,7 @@ module Hashie
     def _method_name_and_suffix(method_name)
       name = method_name.is_a?(Symbol) ? method_name.name : method_name.to_s
       suffix = SUFFIXES_BY_BYTE[name.getbyte(-1)]
-      if suffix
+      if suffix && (name.ascii_only? || name.end_with?(suffix))
         [name[0..-2], suffix]
       else
         [method_name.is_a?(Symbol) ? method_name.to_s : name, nil]
@@ -607,7 +605,8 @@ module Hashie
 
     def _method_suffix(method_name)
       method_name = method_name.is_a?(Symbol) ? method_name.name : method_name.to_s
-      SUFFIXES_BY_BYTE[method_name.getbyte(-1)]
+      suffix = SUFFIXES_BY_BYTE[method_name.getbyte(-1)]
+      suffix if suffix && (method_name.ascii_only? || method_name.end_with?(suffix))
     end
 
     protected

@@ -603,6 +603,15 @@ describe Hashie::Mash do
     it 'reads a key ending in a suffix with brackets' do
       expect(mash["\u524d?"]).to eq('key')
     end
+
+    it 'does not read a suffix from the last byte of a character' do
+      name = "\u5f97\u70b9".encode('Windows-31J')
+      mash = described_class.new("\u5f97".encode('Windows-31J') => 'key')
+
+      expect(name.bytes.last).to eq('_'.ord)
+      expect(mash.respond_to?(name)).to be(false)
+      expect(mash.public_send(name)).to be_nil
+    end
   end
 
   describe '#respond_to?' do

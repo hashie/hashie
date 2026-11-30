@@ -158,6 +158,7 @@ galathius
 gardenofwine
 garnier
 gattaca
+gbk
 gemfile
 gemfiles
 gemspec
