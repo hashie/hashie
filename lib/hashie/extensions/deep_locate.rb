@@ -68,27 +68,28 @@ module Hashie
 
       def self._deep_locate(comparator, object, result = [])
         if object.is_a?(::Enumerable)
-          result.push object if object.any? { |value| _match_comparator?(value, comparator, object) }
-
-          (object.respond_to?(:values) ? object.values : object.entries).each do |value|
-            _deep_locate(comparator, value, result)
+          if object.is_a?(::Hash)
+            # Two block parameters let Hash#any? yield without a pair array.
+            result.push object if object.any? { |key, value| comparator.call(key, value, object) }
+            object.each_value { |value| _deep_locate(comparator, value, result) if value.is_a?(::Enumerable) }
+          else
+            result.push object if object.any? { |value| comparator.call(nil, value, object) }
+            # An Array is walked in place, not copied with entries.
+            children =
+              if object.is_a?(::Array)
+                object
+              elsif object.respond_to?(:values)
+                object.values
+              else
+                object.entries
+              end
+            children.each { |value| _deep_locate(comparator, value, result) if value.is_a?(::Enumerable) }
           end
         end
 
         result
       end
       private_class_method :_deep_locate
-
-      def self._match_comparator?(value, comparator, object)
-        if object.is_a?(::Hash)
-          key, value = value
-        else
-          key = nil
-        end
-
-        comparator.call(key, value, object)
-      end
-      private_class_method :_match_comparator?
 
       def self._activesupport_indifferent?(object)
         defined?(::ActiveSupport::HashWithIndifferentAccess) &&
