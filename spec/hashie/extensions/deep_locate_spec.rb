@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
+require 'set'
 
 describe Hashie::Extensions::DeepLocate do
   let(:hash) do
@@ -55,6 +56,8 @@ describe Hashie::Extensions::DeepLocate do
   end
 
   describe '.deep_locate' do
+    let(:key_and_value) { ->(key, value, _object) { key == :title && value == 'b' } }
+
     context 'if called with a non-callable comparator' do
       it 'creates a key comparator on-th-fly' do
         expect(described_class.deep_locate(:lsr10, hash))
@@ -96,6 +99,71 @@ describe Hashie::Extensions::DeepLocate do
 
     it 'returns an empty array if nothing was found' do
       expect(described_class.deep_locate(:muff, foo: 'bar')).to eq([])
+    end
+
+    context 'with a Hash' do
+      it 'passes each key, value and the hash to the comparator' do
+        object = { title: 'a', pages: 1 }
+        calls = []
+
+        described_class.deep_locate(->(*args) { (calls << args) && false }, object)
+
+        expect(calls).to eq [[:title, 'a', object], [:pages, 1, object]]
+      end
+
+      it 'searches nested values without copying them' do
+        object = { book: { title: 'b' } }
+
+        expect(object).not_to receive(:values)
+        expect(described_class.deep_locate(key_and_value, object)).to eq [{ title: 'b' }]
+      end
+    end
+
+    context 'with an Array' do
+      it 'passes a nil key, each element and the array to the comparator' do
+        object = %w[a b]
+        calls = []
+
+        described_class.deep_locate(->(*args) { (calls << args) && false }, object)
+
+        expect(calls).to eq [[nil, 'a', object], [nil, 'b', object]]
+      end
+
+      it 'searches nested elements without copying them' do
+        object = [{ title: 'b' }]
+
+        expect(object).not_to receive(:entries)
+        expect(described_class.deep_locate(key_and_value, object)).to eq [{ title: 'b' }]
+      end
+    end
+
+    context 'with other enumerables' do
+      it 'searches the members of a Struct' do
+        pair = Struct.new(:left, :right)
+        object = pair.new({ title: 'a' }, [{ title: 'b' }])
+
+        expect(described_class.deep_locate(:title, object)).to eq [{ title: 'a' }, { title: 'b' }]
+      end
+
+      it 'searches the elements of a Set' do
+        object = Set[{ title: 'a' }, [{ title: 'b' }]]
+
+        expect(described_class.deep_locate(:title, object)).to eq [{ title: 'a' }, { title: 'b' }]
+      end
+
+      it 'searches the elements of an Enumerator' do
+        object = [{ title: 'a' }, { book: { title: 'b' } }].each
+
+        expect(described_class.deep_locate(:title, object)).to eq [{ title: 'a' }, { title: 'b' }]
+      end
+    end
+
+    it 'does not search values that are not enumerable' do
+      value = Object.new
+      object = { title: 'b', other: value, list: [value] }
+
+      expect(value).not_to receive(:any?)
+      expect(described_class.deep_locate(key_and_value, object)).to eq [object]
     end
   end
 

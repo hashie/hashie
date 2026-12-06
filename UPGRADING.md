@@ -14,6 +14,12 @@ mash.key?('name?'.chop) # => true
 
 See [#673](https://github.com/hashie/hashie/pull/673) for more information.
 
+#### A DeepLocate comparator must not change the searched collections
+
+`Hashie::Extensions::DeepLocate` and `DeepFind` now search each Hash and Array in place, not a copy. A comparator that adds or removes elements of a collection that is searched can raise an error, skip elements or visit the new elements. The result of such a search is not defined, as with `each` in Ruby. To change a collection, change the containers that `deep_locate` returns after the search.
+
+See [#677](https://github.com/hashie/hashie/pull/677) for more information.
+
 ### Upgrading to 6.0.0
 
 #### YAML loading no longer evaluates ERB by default

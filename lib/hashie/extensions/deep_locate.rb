@@ -23,6 +23,9 @@ module Hashie
       # given comparator callable and returns each Enumerable, for which the
       # callable returns true for at least one the its elements.
       #
+      # The comparator must not add or remove elements of the collections that
+      # are searched. The result of such a search is not defined.
+      #
       # @example
       #   books = [
       #     {
