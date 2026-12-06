@@ -809,7 +809,7 @@ books.deep_locate ->(key, value, _object) { key == :title && value.include?("Rub
 books.deep_locate ->(key, value, _object) { key == :pages && value <= 120 } # => [{:title=>"Ruby for beginners", :pages=>120}, {:title=>"CSS for intermediates", :pages=>80}]
 ```
 
-Traversal enumerates nested objects, including files and other stateful Enumerables, and can consume their contents. Use this extension only when enumerating every nested Enumerable is safe. A matching comparator does not stop traversal into that container.
+Traversal enumerates nested objects, including files and other stateful Enumerables, and can consume their contents. Use this extension only when enumerating every nested Enumerable is safe. A matching comparator does not stop traversal into that container. The comparator must not add or remove elements of the collections that are searched: the result of such a search is not defined.
 
 ### StrictKeyAccess
 
