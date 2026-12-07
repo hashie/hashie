@@ -2,6 +2,7 @@
 
 require 'spec_helper'
 require 'set'
+require 'stringio'
 
 describe Hashie::Extensions::DeepLocate do
   let(:hash) do
@@ -155,6 +156,58 @@ describe Hashie::Extensions::DeepLocate do
         object = [{ title: 'a' }, { book: { title: 'b' } }].each
 
         expect(described_class.deep_locate(:title, object)).to eq [{ title: 'a' }, { title: 'b' }]
+      end
+    end
+
+    context 'with a stream' do
+      let(:stream) { ->(_key, value, _object) { value.respond_to?(:read) } }
+
+      it 'does not read a File' do
+        File.open(__FILE__, 'rb') do |file|
+          file.seek(3)
+          object = { file: file }
+
+          expect(described_class.deep_locate(stream, object)).to eq [object]
+          expect(file.pos).to eq 3
+        end
+      end
+
+      it 'does not read a stream in memory' do
+        io = StringIO.new("title\nb\n")
+        object = [{ io: io }]
+
+        expect(described_class.deep_locate(stream, object)).to eq [{ io: io }]
+        expect(io.pos).to eq 0
+      end
+
+      it 'does not pass the lines of a stream to the comparator' do
+        io = StringIO.new("a\nb\n")
+        calls = []
+
+        described_class.deep_locate(->(*args) { (calls << args) && false }, [io])
+
+        expect(calls).to eq [[nil, io, [io]]]
+      end
+
+      it 'does not search a stream given as the object' do
+        io = StringIO.new("a\nb\n")
+
+        expect(described_class.deep_locate(->(_key, _value, _object) { true }, io)).to eq []
+        expect(io.pos).to eq 0
+      end
+
+      it 'searches a Struct that has one method of a stream' do
+        token = Struct.new(:pos, :children)
+        object = token.new(1, [{ title: 'b' }])
+
+        expect(described_class.deep_locate(:title, object)).to eq [{ title: 'b' }]
+      end
+
+      it 'does not search a Struct that has the two methods of a stream' do
+        token = Struct.new(:pos, :rewind, :children)
+        object = token.new(1, true, [{ title: 'b' }])
+
+        expect(described_class.deep_locate(:title, object)).to eq []
       end
     end
 
