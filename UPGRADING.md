@@ -20,6 +20,12 @@ See [#673](https://github.com/hashie/hashie/pull/673) for more information.
 
 See [#677](https://github.com/hashie/hashie/pull/677) for more information.
 
+#### DeepLocate does not search streams
+
+`Hashie::Extensions::DeepLocate` and `DeepFind` no longer enumerate a stream. A stream is an Enumerable that responds to `pos` and `rewind`, such as a `File`, a `StringIO`, a `Dir` or a `CSV`. Before, a search read each stream to its end and called the comparator with each line. Now the comparator receives the stream as a value only, and its read position does not change. To search the lines of a stream, pass them as an Array, such as `file.readlines`.
+
+See [#678](https://github.com/hashie/hashie/pull/678) for more information.
+
 ### Upgrading to 6.0.0
 
 #### YAML loading no longer evaluates ERB by default

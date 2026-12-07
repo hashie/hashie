@@ -26,6 +26,9 @@ module Hashie
       # The comparator must not add or remove elements of the collections that
       # are searched. The result of such a search is not defined.
       #
+      # A stream, which is an Enumerable that responds to +pos+ and +rewind+
+      # such as a File, is not searched and is not read.
+      #
       # @example
       #   books = [
       #     {
@@ -75,17 +78,16 @@ module Hashie
             # Two block parameters let Hash#any? yield without a pair array.
             result.push object if object.any? { |key, value| comparator.call(key, value, object) }
             object.each_value { |value| _deep_locate(comparator, value, result) if value.is_a?(::Enumerable) }
-          else
+          elsif object.is_a?(::Array)
             result.push object if object.any? { |value| comparator.call(nil, value, object) }
             # An Array is walked in place, not copied with entries.
-            children =
-              if object.is_a?(::Array)
-                object
-              elsif object.respond_to?(:values)
-                object.values
-              else
-                object.entries
-              end
+            object.each { |value| _deep_locate(comparator, value, result) if value.is_a?(::Enumerable) }
+          elsif _stream?(object)
+            # A stream, such as a File, has a read position that each moves.
+            # It is a value for the comparator, but it is not searched.
+          else
+            result.push object if object.any? { |value| comparator.call(nil, value, object) }
+            children = object.respond_to?(:values) ? object.values : object.entries
             children.each { |value| _deep_locate(comparator, value, result) if value.is_a?(::Enumerable) }
           end
         end
@@ -93,6 +95,11 @@ module Hashie
         result
       end
       private_class_method :_deep_locate
+
+      def self._stream?(object)
+        object.respond_to?(:rewind) && object.respond_to?(:pos)
+      end
+      private_class_method :_stream?
 
       def self._activesupport_indifferent?(object)
         defined?(::ActiveSupport::HashWithIndifferentAccess) &&
