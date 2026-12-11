@@ -87,6 +87,13 @@ describe Hashie::Rash do
     expect(subject.size).to eq subject.instance_variable_get(:@hash).size
   end
 
+  it 'delegates predicate methods that return false instead of raising NoMethodError' do
+    expect(subject.empty?).to be false
+    expect(subject.key?('missing')).to be false
+    expect(subject.include?('missing')).to be false
+    expect(described_class.new.empty?).to be true
+  end
+
   it 'raises an ArgumentError when fetch is called with the wrong number of arguments' do
     expect { subject.fetch }.to raise_error(ArgumentError, 'expected 1-2 arguments, got `0`')
     expect do
