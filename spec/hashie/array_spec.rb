@@ -21,6 +21,14 @@ describe Array do
       expect(array.dig(1)).to eq(:b)
     end
 
+    it 'passes symbol keys to nested hashes' do
+      expect(Hashie::Array[{ name: 'Ada' }].dig('0', :name)).to eq('Ada')
+    end
+
+    it 'passes nil keys to nested hashes' do
+      expect(Hashie::Array[{ nil => 'default' }].dig(0, nil)).to eq('default')
+    end
+
     context 'when array is empty' do
       let(:array) { Hashie::Array.new([]) }
 

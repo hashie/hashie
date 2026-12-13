@@ -833,6 +833,13 @@ end
 
 Mash adds method-style access to Hash keys and recursively wraps nested plain hashes.
 
+Arrays inside a Mash are wrapped in `Hashie::Array`. Its `dig` method accepts string indexes and passes symbol keys through to nested hashes.
+
+```ruby
+mash = Hashie::Mash.new(users: [{ name: 'Ada' }])
+mash.users.dig('0', :name) # => 'Ada'
+```
+
 Custom Hash subclasses other than Mash are stored unchanged, including when nested in arrays or ordinary hashes. Their methods, defaults, key types, and identity are preserved, and their contents are not recursively converted. Mash values retain their existing Mash-specific copying behavior. To explicitly normalize a custom Hash into nested Mashes, pass it as the root argument to `Hashie::Mash.new(custom_hash)`.
 
 ```ruby
