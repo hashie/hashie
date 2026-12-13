@@ -13,11 +13,7 @@ module Hashie
     # @example Accept string indexes when traversing nested arrays
     #   Hashie::Array[Hashie::Array['first', 'second']].dig('0', '1') # => 'second'
     def dig(*indexes)
-      converted_indexes = indexes.map do |idx|
-        Integer(idx)
-      rescue ArgumentError
-        idx
-      end
+      converted_indexes = indexes.map { |idx| Integer(idx, exception: false) || idx }
       super(*converted_indexes)
     end
   end
