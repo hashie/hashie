@@ -43,7 +43,7 @@ Any violations of this scheme are considered to be bugs.
 
 ### Fixed
 
-* [#681](https://github.com/hashie/hashie/pull/681): Fixed `DeepFetch#deep_fetch` raising `TypeError` for string indexes and non-numeric keys into nested arrays, instead of reading the index or raising `UndefinedPathError` - [@ofriperetz](https://github.com/ofriperetz).
+* [#681](https://github.com/hashie/hashie/pull/681): Fixed `DeepFetch#deep_fetch` raising `TypeError` for string indexes and non-numeric keys into nested arrays, instead of reading the index or raising `UndefinedPathError` - [@ofri-peretz](https://github.com/ofri-peretz).
 * [#680](https://github.com/hashie/hashie/pull/680): Fixed `Hashie::Array#dig` raising `TypeError` on symbol and `nil` keys in nested hashes - [@ChinesePrince07](https://github.com/ChinesePrince07).
 * [#657](https://github.com/hashie/hashie/pull/657): Fixed release preparation specs failing whenever `CHANGELOG.md` has pending entries - [@dblock](https://github.com/dblock).
 * [#667](https://github.com/hashie/hashie/pull/667): Stopped `SymbolizeKeys` and `StringifyKeys` from recompiling under YJIT on every call - [@sferik](https://github.com/sferik).

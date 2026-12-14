@@ -279,6 +279,7 @@ num
 numinit
 nyc
 oauth
+ofri
 ohrite
 omniauth
 onk
@@ -292,6 +293,7 @@ parsers
 pascalcase
 pathname
 pboling
+peretz
 perf
 permissivemash
 permissiverespondto
