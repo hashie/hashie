@@ -31,6 +31,26 @@ module Hashie
           expect(instance.deep_fetch(:library, :books, 1, :title)).to eq('Moby Dick')
         end
 
+        it 'accepts a string index into a nested array' do
+          expect(instance.deep_fetch(:library, :books, '1', :title)).to eq('Moby Dick')
+        end
+
+        it 'returns the block value for a symbol key into a nested array' do
+          value = instance.deep_fetch(:library, :books, :title) { 'block value' }
+          expect(value).to eq('block value')
+        end
+
+        it 'raises an UndefinedPathError for a non-numeric key into a nested array' do
+          expect do
+            instance.deep_fetch(:library, :books, 'first')
+          end.to(
+            raise_error(
+              DeepFetch::UndefinedPathError,
+              'could not fetch path (`library > books > first`) at `first`'
+            )
+          )
+        end
+
         context 'when one of the keys is not present' do
           context 'when a block is provided' do
             it 'returns the value of the block' do
