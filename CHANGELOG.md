@@ -30,6 +30,7 @@ Any violations of this scheme are considered to be bugs.
 * [#671](https://github.com/hashie/hashie/pull/671): Find a Mash method's suffix from the last byte of its name - [@dblock](https://github.com/dblock).
 * [#676](https://github.com/hashie/hashie/pull/676): Update Duel to 0.3.2 - [@sferik](https://github.com/sferik).
 * [#677](https://github.com/hashie/hashie/pull/677): Find nested keys with `DeepLocate` and `DeepFind` without copying the pairs and values of each collection. A comparator must not add or remove elements of the collections that are searched - [@g4lb](https://github.com/g4lb).
+* [#682](https://github.com/hashie/hashie/pull/682): Update the release workflow and the `ruby-gem-release` gem together with Dependabot, and add `commonmarker` for release preparation - [@dblock](https://github.com/dblock).
 * Your contribution here.
 
 ### Deprecated
