@@ -51,6 +51,7 @@ Any violations of this scheme are considered to be bugs.
 * [#674](https://github.com/hashie/hashie/pull/674): Fixed Mash reading a `_` suffix from the last byte of a Shift_JIS, Big5 or GBK character - [@thomasklemm](https://github.com/thomasklemm).
 * [#678](https://github.com/hashie/hashie/pull/678): Fixed `DeepLocate` and `DeepFind` reading a `File`, a `StringIO` or another stream to its end, following [#450](https://github.com/hashie/hashie/issues/450), reported by [@magynhard](https://github.com/magynhard) - [@g4lb](https://github.com/g4lb).
 * [#679](https://github.com/hashie/hashie/pull/679): Fixed `Rash` raising `NoMethodError` for delegated hash methods that return `false` or `nil`, such as `empty?` and `key?` - [@amalsaidov](https://github.com/amalsaidov).
+* [#684](https://github.com/hashie/hashie/pull/684): Fixed release preparation specs failing on a prepared release, which stopped the release workflow before publishing - [@dblock](https://github.com/dblock).
 * Your contribution here.
 
 ### Security
