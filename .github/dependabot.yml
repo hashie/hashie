@@ -1,6 +1,24 @@
 version: 2
+
+# The release workflow and the ruby-gem-release gem must be on the same
+# version, so they are updated together in one pull request.
+multi-ecosystem-groups:
+  dependencies:
+    schedule:
+      interval: "weekly"
+
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    patterns: ["*"]
+    multi-ecosystem-group: "dependencies"
+  - package-ecosystem: "bundler"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    allow:
+      - dependency-name: "ruby-gem-release"
+    patterns: ["ruby-gem-release"]
+    multi-ecosystem-group: "dependencies"

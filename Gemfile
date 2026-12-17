@@ -6,6 +6,7 @@ gemspec
 
 group :development do
   gem 'bundler'
+  gem 'commonmarker', '~> 2.10', require: false if RUBY_ENGINE == 'ruby' && Gem::Version.new(RUBY_VERSION) >= Gem::Version.new('3.3')
   gem 'guard', '~> 2.6.1'
   gem 'guard-rspec', '~> 4.3.1', require: false
   gem 'guard-yield', '~> 0.1.0', require: false

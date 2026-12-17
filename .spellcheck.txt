@@ -110,6 +110,7 @@ defineaccessors
 defsprite
 delegator
 delorean
+dependabot
 derp
 deserialize
 destructure
