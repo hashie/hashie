@@ -21,30 +21,28 @@ if RUBY_ENGINE == 'ruby' && Gem::Version.new(RUBY_VERSION) >= Gem::Version.new('
       end
     end
 
-    # The copied CHANGELOG carries whatever is pending on this branch; start every example from placeholder-only notes.
-    # The release workflow also runs these specs on a prepared release, whose notes are under the new version's
-    # heading instead of Unreleased; turn that section back into Unreleased notes that follow the previous release.
+    # The copied CHANGELOG carries whatever is pending on this branch; start every example from placeholder-only notes,
+    # keeping link definitions. The release workflow also runs these specs on a prepared release, whose notes are under
+    # the new version's heading instead of Unreleased, so reset whichever section comes first.
     def reset_pending_changelog(project)
       path = File.join(project.checkout, 'CHANGELOG.md')
       changelog = File.read(path)
+      section = /^## \[(?:Unreleased|\d[^\]]*)\][^\n]*\n\n(?<body>.*?)(?=^## \[)/m
+      match = changelog.match(section)
+      raise 'expected a pending or prepared release section followed by a release heading in CHANGELOG.md' unless match
+
+      links = match[:body].scan(/^\[[^\]]+\]: [^\n]*\n/).join
+      links += "\n" unless links.empty?
       pending = described_class::CATEGORIES.map { |name| "### #{name}\n\n* Your contribution here.\n\n" }.join
-      unreleased = /^(\[Unreleased\]: [^\n]*\n\n).*?(?=^## \[)/m
-      prepared = /^## \[\d[^\]]*\][^\n]*\n\n\[Unreleased\]: .*?(?=^## \[(?<previous>[^\]]+)\])/m
-      if changelog.match?(unreleased)
-        changelog = changelog.sub(unreleased) { "#{Regexp.last_match(1)}#{pending}" }
-      elsif (match = changelog.match(prepared))
-        link = "[Unreleased]: https://github.com/hashie/hashie/compare/v#{match[:previous]}...master\n\n"
-        changelog = changelog.sub(prepared) { "## [Unreleased]\n\n#{link}#{pending}" }
-      else
-        raise 'expected an [Unreleased] or a prepared release section followed by a release heading in CHANGELOG.md'
-      end
-      project.write('CHANGELOG.md', changelog)
+      project.write('CHANGELOG.md', changelog.sub(section) { "## [Unreleased]\n\n#{links}#{pending}" })
     end
 
     it 'publishes README and changelog edits in the correct release and development commits' do
       with_hashie_project do |project|
         path = File.join(project.checkout, 'CHANGELOG.md')
-        history = File.read(path).split('## [6.0.0]', 2).last
+        # The release adds link definitions under the previous release's heading; compare the history after them.
+        previous = File.read(path)[/^## \[\d[^\]]*\]/]
+        history = File.read(path).split(previous, 2).last.sub(/\A[^\n]*\n\n(?:\[[^\]]+\]: [^\n]*\n)*/, '')
         project.write('CHANGELOG.md', File.read(path).sub('### Changed', "### Changed\n\n* **Breaking:** Changed hash behavior."))
         project.commit!
 
@@ -53,7 +51,7 @@ if RUBY_ENGINE == 'ruby' && Gem::Version.new(RUBY_VERSION) >= Gem::Version.new('
         released = project.remote_file('v7.0.0', 'CHANGELOG.md')
         pending = project.remote_file('master', 'CHANGELOG.md').split('## [7.0.0]').first
         expect(released).to end_with(history.strip)
-        notes = released.split('## [6.0.0]').first
+        notes = released.split(previous).first
         expect(notes).to include('**Breaking:** Changed hash behavior.')
         expect(notes).not_to include('Your contribution here.', '### Added', '### Security')
         expect(pending.scan(/^### (.+)$/).flatten).to eq(described_class::CATEGORIES)
