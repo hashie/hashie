@@ -83,7 +83,7 @@ gem install hashie
 
 ## Stable Release
 
-You're reading the documentation for the next release of Hashie, which should be 6.1.0. The current stable release is [6.0.0](https://github.com/hashie/hashie/blob/v6.0.0/README.md).
+You're reading the documentation for the stable release of Hashie, 6.1.0.
 
 ## Hash Extensions
 

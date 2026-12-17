@@ -6,9 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Any violations of this scheme are considered to be bugs.
 
-## [Unreleased]
+## [6.1.0] - 2026-12-17
 
-[Unreleased]: https://github.com/hashie/hashie/compare/v6.0.0...master
+[Unreleased]: https://github.com/hashie/hashie/compare/v6.1.0...master
+[6.1.0]: https://github.com/hashie/hashie/compare/v6.0.0...v6.1.0
 
 ### Added
 
@@ -17,7 +18,6 @@ Any violations of this scheme are considered to be bugs.
 * [#666](https://github.com/hashie/hashie/pull/666): Added Duel benchmarks for large inputs, `Mash#dup` and Rash - [@sferik](https://github.com/sferik).
 * [#668](https://github.com/hashie/hashie/pull/668): Added a Duel job with the interpreter next to the YJIT and ZJIT ones - [@thomasklemm](https://github.com/thomasklemm).
 * [#669](https://github.com/hashie/hashie/pull/669): Added Duel benchmarks for `Mash#to_json`, `Mash#to_hash` with Symbol keys, reading and slicing a Mash, `IndifferentAccess#merge` and `#merge!`, `Dash#to_h` and `Dash#merge` - [@dblock](https://github.com/dblock).
-* Your contribution here.
 
 ### Changed
 
@@ -31,16 +31,10 @@ Any violations of this scheme are considered to be bugs.
 * [#676](https://github.com/hashie/hashie/pull/676): Update Duel to 0.3.2 - [@sferik](https://github.com/sferik).
 * [#677](https://github.com/hashie/hashie/pull/677): Find nested keys with `DeepLocate` and `DeepFind` without copying the pairs and values of each collection. A comparator must not add or remove elements of the collections that are searched - [@g4lb](https://github.com/g4lb).
 * [#682](https://github.com/hashie/hashie/pull/682): Update the release workflow and the `ruby-gem-release` gem together with Dependabot, and add `commonmarker` for release preparation - [@dblock](https://github.com/dblock).
-* Your contribution here.
 
 ### Deprecated
 
 * [#673](https://github.com/hashie/hashie/pull/673): Deprecated `Mash#prefix_method?`, which Hashie hasn't called since 3.0.0 - [@dblock](https://github.com/dblock).
-* Your contribution here.
-
-### Removed
-
-* Your contribution here.
 
 ### Fixed
 
@@ -52,11 +46,6 @@ Any violations of this scheme are considered to be bugs.
 * [#678](https://github.com/hashie/hashie/pull/678): Fixed `DeepLocate` and `DeepFind` reading a `File`, a `StringIO` or another stream to its end, following [#450](https://github.com/hashie/hashie/issues/450), reported by [@magynhard](https://github.com/magynhard) - [@g4lb](https://github.com/g4lb).
 * [#679](https://github.com/hashie/hashie/pull/679): Fixed `Rash` raising `NoMethodError` for delegated hash methods that return `false` or `nil`, such as `empty?` and `key?` - [@amalsaidov](https://github.com/amalsaidov).
 * [#684](https://github.com/hashie/hashie/pull/684): Fixed release preparation specs failing on a prepared release, which stopped the release workflow before publishing - [@dblock](https://github.com/dblock).
-* Your contribution here.
-
-### Security
-
-* Your contribution here.
 
 ## [6.0.0] - 2026-11-11
 
