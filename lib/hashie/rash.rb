@@ -179,8 +179,12 @@ module Hashie
     #   rash = Hashie::Rash.new('home' => 'index')
     #   rash.keys # => ['home']
     #   rash.size # => 1
-    def method_missing(...)
-      @hash.send(...) || super
+    def method_missing(method_name, ...)
+      if @hash.respond_to?(method_name)
+        @hash.public_send(method_name, ...)
+      else
+        super
+      end
     end
 
     # @example Advertise delegated hash operations
