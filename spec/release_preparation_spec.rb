@@ -22,14 +22,23 @@ if RUBY_ENGINE == 'ruby' && Gem::Version.new(RUBY_VERSION) >= Gem::Version.new('
     end
 
     # The copied CHANGELOG carries whatever is pending on this branch; start every example from placeholder-only notes.
+    # The release workflow also runs these specs on a prepared release, whose notes are under the new version's
+    # heading instead of Unreleased; turn that section back into Unreleased notes that follow the previous release.
     def reset_pending_changelog(project)
       path = File.join(project.checkout, 'CHANGELOG.md')
       changelog = File.read(path)
-      unreleased = /^(\[Unreleased\]: [^\n]*\n\n).*?(?=^## \[)/m
-      raise 'expected an [Unreleased] section followed by a release heading in CHANGELOG.md' unless changelog.match?(unreleased)
-
       pending = described_class::CATEGORIES.map { |name| "### #{name}\n\n* Your contribution here.\n\n" }.join
-      project.write('CHANGELOG.md', changelog.sub(unreleased) { "#{Regexp.last_match(1)}#{pending}" })
+      unreleased = /^(\[Unreleased\]: [^\n]*\n\n).*?(?=^## \[)/m
+      prepared = /^## \[\d[^\]]*\][^\n]*\n\n\[Unreleased\]: .*?(?=^## \[(?<previous>[^\]]+)\])/m
+      if changelog.match?(unreleased)
+        changelog = changelog.sub(unreleased) { "#{Regexp.last_match(1)}#{pending}" }
+      elsif (match = changelog.match(prepared))
+        link = "[Unreleased]: https://github.com/hashie/hashie/compare/v#{match[:previous]}...master\n\n"
+        changelog = changelog.sub(prepared) { "## [Unreleased]\n\n#{link}#{pending}" }
+      else
+        raise 'expected an [Unreleased] or a prepared release section followed by a release heading in CHANGELOG.md'
+      end
+      project.write('CHANGELOG.md', changelog)
     end
 
     it 'publishes README and changelog edits in the correct release and development commits' do
