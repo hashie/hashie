@@ -94,6 +94,14 @@ describe Hashie::Rash do
     expect(described_class.new.empty?).to be true
   end
 
+  it 'delegates methods that return nil instead of raising NoMethodError' do
+    expect(described_class.new.first).to be_nil
+  end
+
+  it 'raises NoMethodError for methods the underlying hash does not respond to' do
+    expect { subject.unknown_operation }.to raise_error(NoMethodError)
+  end
+
   it 'raises an ArgumentError when fetch is called with the wrong number of arguments' do
     expect { subject.fetch }.to raise_error(ArgumentError, 'expected 1-2 arguments, got `0`')
     expect do
