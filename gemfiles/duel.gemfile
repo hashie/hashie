@@ -2,5 +2,5 @@
 
 eval_gemfile '../Gemfile'
 
-gem 'duel', '0.3.2'
+gem 'duel', '0.5.0'
 gem 'stackprof', platforms: :mri

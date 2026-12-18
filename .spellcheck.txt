@@ -41,6 +41,7 @@ autosave
 axfcampos
 backtrace
 backticks
+cruby
 deepmergediagram
 badalias
 bartoszkopinski
@@ -226,6 +227,7 @@ lexically
 lifecycle
 linter
 lnestor
+macos
 maeve
 magynhard
 markiz
@@ -341,6 +343,7 @@ rubygems
 rubyist
 rubyists
 rubyopt
+runtimes
 ryansouza
 safeassignment
 sampokuokkanen
@@ -422,7 +425,9 @@ yamlparser
 yardopts
 yjit
 yml
+zig
 zipcode
 zykis
 zjit
 zloy
+zruby

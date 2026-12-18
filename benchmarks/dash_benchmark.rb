@@ -28,15 +28,6 @@ class CoercedRepositoryDash < Hashie::Dash
   property :topics, coerce: [String]
 end
 
-class IndifferentRepositoryDash < Hashie::Dash
-  include Hashie::Extensions::Dash::IndifferentAccess
-
-  property :id
-  property :name
-  property :full_name
-  property :description
-end
-
 class OwnerDash < Hashie::Dash
   include Hashie::Extensions::IgnoreUndeclared
 
@@ -83,11 +74,6 @@ end
 duel 'Dash.new: coerced properties' do
   once { @attributes = { id: '1296269', name: :'Hello-World', stargazers_count: '80', topics: %i[octocat api] }.freeze }
   CoercedRepositoryDash.new(@attributes)
-end
-
-duel 'Dash.new: String keys with IndifferentAccess' do
-  once { @attributes = repository.slice('id', 'name', 'full_name', 'description').freeze }
-  IndifferentRepositoryDash.new(@attributes)
 end
 
 duel 'Dash.new: coerced nested Dashes' do
