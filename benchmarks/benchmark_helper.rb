@@ -4,6 +4,9 @@ require 'hashie'
 require 'json'
 require 'logger'
 
+# ZRuby (https://github.com/tenderlove/zruby) can't compile `defined?(super)` in Hashie::Extensions::Coercion yet.
+ZRUBY = RUBY_ENGINE == 'zruby'
+
 REPOSITORY_JSON = File.read(File.join(__dir__, 'fixtures', 'repository.json')).freeze
 
 def repository

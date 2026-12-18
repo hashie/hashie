@@ -19,13 +19,15 @@ class RepositoryTrash < Hashie::Trash
   property :topics, transform_with: ->(topics) { topics.join(', ') }
 end
 
-class CoercedRepositoryDash < Hashie::Dash
-  include Hashie::Extensions::Dash::Coercion
+unless ZRUBY # Coercion
+  class CoercedRepositoryDash < Hashie::Dash
+    include Hashie::Extensions::Dash::Coercion
 
-  property :id, coerce: Integer
-  property :name, coerce: String
-  property :stargazers_count, coerce: Integer
-  property :topics, coerce: [String]
+    property :id, coerce: Integer
+    property :name, coerce: String
+    property :stargazers_count, coerce: Integer
+    property :topics, coerce: [String]
+  end
 end
 
 class IndifferentRepositoryDash < Hashie::Dash
@@ -52,12 +54,14 @@ class LicenseDash < Hashie::Dash
   property :spdx_id
 end
 
-class NestedRepositoryDash < Hashie::Dash
-  include Hashie::Extensions::Dash::Coercion
+unless ZRUBY # Coercion
+  class NestedRepositoryDash < Hashie::Dash
+    include Hashie::Extensions::Dash::Coercion
 
-  property :id
-  property :owner, coerce: OwnerDash
-  property :licenses, coerce: [LicenseDash]
+    property :id
+    property :owner, coerce: OwnerDash
+    property :licenses, coerce: [LicenseDash]
+  end
 end
 
 duel 'Dash.new: required properties and defaults' do
@@ -80,9 +84,11 @@ duel 'Trash.new: renamed and transformed properties' do
   RepositoryTrash.new(@attributes)
 end
 
-duel 'Dash.new: coerced properties' do
-  once { @attributes = { id: '1296269', name: :'Hello-World', stargazers_count: '80', topics: %i[octocat api] }.freeze }
-  CoercedRepositoryDash.new(@attributes)
+unless ZRUBY # Coercion
+  duel 'Dash.new: coerced properties' do
+    once { @attributes = { id: '1296269', name: :'Hello-World', stargazers_count: '80', topics: %i[octocat api] }.freeze }
+    CoercedRepositoryDash.new(@attributes)
+  end
 end
 
 duel 'Dash.new: String keys with IndifferentAccess' do
@@ -90,9 +96,11 @@ duel 'Dash.new: String keys with IndifferentAccess' do
   IndifferentRepositoryDash.new(@attributes)
 end
 
-duel 'Dash.new: coerced nested Dashes' do
-  once { @attributes = JSON.parse(REPOSITORY_JSON, symbolize_names: true).slice(:id, :owner, :licenses).freeze }
-  NestedRepositoryDash.new(@attributes)
+unless ZRUBY # Coercion
+  duel 'Dash.new: coerced nested Dashes' do
+    once { @attributes = JSON.parse(REPOSITORY_JSON, symbolize_names: true).slice(:id, :owner, :licenses).freeze }
+    NestedRepositoryDash.new(@attributes)
+  end
 end
 
 duel 'Dash#to_h: set properties and defaults' do

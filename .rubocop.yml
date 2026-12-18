@@ -19,6 +19,7 @@ AllCops:
   Exclude:
     - .bundle/**/*
     - vendor/**/*
+    - tmp/**/*
 
 plugins:
   - rubocop-exception_messages

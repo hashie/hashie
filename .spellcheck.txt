@@ -40,6 +40,7 @@ autoloads
 autosave
 axfcampos
 backticks
+cruby
 deepmergediagram
 badalias
 bartoszkopinski
@@ -114,6 +115,7 @@ dependabot
 derp
 deserialize
 destructure
+dirname
 dlupu
 doctest
 doctype
@@ -225,6 +227,7 @@ lexically
 lifecycle
 linter
 lnestor
+macos
 maeve
 magynhard
 markiz
@@ -420,6 +423,8 @@ yamlparser
 yardopts
 yjit
 yml
+zig
 zipcode
 zjit
 zloy
+zruby
