@@ -52,6 +52,13 @@ BUNDLE_GEMFILE=gemfiles/duel.gemfile bundle exec duel
 
 `duel --base v6.0.0` compares the working tree with another ref, `--filter PermissiveRespondTo` selects scenarios, and `--json PATH` exports per-iteration results. Duel computes ratios between refs for the same scenario, not between extension and plain `Mash` scenarios; the old within-ref comparison tables and byte-memory report are not preserved.
 
+The ZRuby workflow runs the same benchmarks on CRuby and on [ZRuby](https://github.com/tenderlove/zruby), a Ruby implementation in Zig, and reports how many times slower or faster ZRuby is. It never fails on a ratio. ZRuby can't compile `Hashie::Extensions::Coercion` yet, so the coerced `Dash` benchmarks are skipped there, and `script/zruby-shim` fills in what Duel needs from ZRuby. To run it on macOS with a [ZRuby release](https://github.com/tenderlove/zruby/releases):
+
+```
+BUNDLE_GEMFILE=gemfiles/duel.gemfile bundle install
+DUEL_ZRUBY=/path/to/zruby script/duel-zruby
+```
+
 #### Write Tests
 
 Try to write a test that reproduces the problem you're trying to fix or describes a feature that you want to build. Add to [spec/hashie](spec/hashie).

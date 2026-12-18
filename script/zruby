@@ -1,0 +1,38 @@
+#!/bin/bash
+# Runs Ruby code on ZRuby (https://github.com/tenderlove/zruby) for Duel, as the candidate's Ruby.
+#
+# ZRuby can't compile anonymous block forwarding (`def once(&) = run(&)`) yet, so the library Duel
+# loads in a worker is replaced with a copy that names the block. Set DUEL_ZRUBY to the zruby binary.
+set -euo pipefail
+
+: "${DUEL_ZRUBY:?set DUEL_ZRUBY to the path of the zruby binary}"
+here=$(cd "$(dirname "$0")/.." && pwd)
+patched="$here/tmp/zruby-lib"
+shim="$here/script/zruby-shim"
+libs=()
+IFS=: read -r -a extra <<< "${DUEL_ZRUBY_LIBS:-}"
+for lib in "${extra[@]}"; do libs+=(-I "$lib"); done
+
+args=()
+for arg in "$@"; do
+  if [[ -f "$arg/duel/worker.rb" ]]; then
+    copy="$patched/$(basename "$(dirname "$arg")")"
+    if [[ ! -d "$copy" ]]; then
+      # Workers start at once, so build the copy aside and move it into place in one step.
+      mkdir -p "$patched"
+      building=$(mktemp -d "$patched/building.XXXXXX")
+      cp -R "$arg/." "$building/"
+      find "$building" -name '*.rb' -exec sed -i.bak -E 's/\(&\)/(\&block)/g; s/, &\)/, \&block)/g' {} +
+      find "$building" -name '*.bak' -delete
+      mv -n "$building" "$copy" 2>/dev/null || true
+      rm -rf "$building"
+    fi
+    arg=$copy
+  fi
+  args+=("$arg")
+done
+
+# The runner is under Bundler on CRuby: don't let ZRuby load that Bundler or its gem paths.
+for name in $(env | grep -oE '^(RUBYOPT|RUBYLIB|GEM_[A-Z_]*|BUNDLE_[A-Z_]*|BUNDLER_[A-Z_]*)=' | tr -d =); do unset "$name"; done
+
+ZRUBY_RELAXED=1 exec "$DUEL_ZRUBY" -I "$shim" "${libs[@]}" -r zruby_compat "${args[@]}"

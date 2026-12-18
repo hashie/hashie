@@ -1,0 +1,19 @@
+#!/bin/bash
+# Compares Hashie's benchmarks on CRuby (the baseline) with ZRuby (the candidate), on the same code.
+#
+# Usage: DUEL_ZRUBY=/path/to/zruby script/duel-zruby [duel options]
+set -euo pipefail
+
+: "${DUEL_ZRUBY:?set DUEL_ZRUBY to the path of the zruby binary}"
+cd "$(dirname "$0")/.."
+
+# The candidate is a copy of this tree, so the Ruby that runs each side can tell them apart.
+rm -rf tmp/zruby tmp/zruby-lib
+mkdir -p tmp/zruby
+cp -R lib benchmarks script hashie.gemspec Gemfile gemfiles .duel.rb tmp/zruby/
+
+export DUEL_ZRUBY DUEL_CANDIDATE=tmp/zruby BUNDLE_GEMFILE=gemfiles/duel.gemfile
+# Pure-Ruby gems Hashie needs that ZRuby does not ship, from the bundle.
+DUEL_ZRUBY_LIBS=$(bundle exec ruby -e 'print Gem.loaded_specs.fetch("logger").full_require_paths.join(":")')
+export DUEL_ZRUBY_LIBS
+exec bundle exec duel --base . --candidate tmp/zruby --force "$@"

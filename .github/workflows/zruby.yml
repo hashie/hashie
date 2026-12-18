@@ -1,0 +1,44 @@
+name: ZRuby
+
+# Compares Hashie's benchmarks on CRuby with ZRuby (https://github.com/tenderlove/zruby), on the same code.
+# ZRuby publishes macOS arm64 builds only, from each commit to its main branch.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .duel.rb
+      - benchmarks/**
+      - script/zruby
+      - script/zruby-shim/**
+      - script/duel-zruby
+      - .github/workflows/zruby.yml
+
+permissions:
+  contents: read
+
+jobs:
+  duel:
+    name: Duel (CRuby and ZRuby)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set Up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+        env:
+          BUNDLE_GEMFILE: gemfiles/duel.gemfile
+      - name: Download ZRuby
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/zruby"
+          cd "$RUNNER_TEMP/zruby"
+          gh release download --repo tenderlove/zruby --pattern 'zruby-aarch64-macos.tar.gz*'
+          shasum -a 256 -c zruby-aarch64-macos.tar.gz.sha256
+          tar -xzf zruby-aarch64-macos.tar.gz
+          echo "DUEL_ZRUBY=$RUNNER_TEMP/zruby/zruby-aarch64-macos/bin/zruby" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/zruby/zruby-aarch64-macos/bin/zruby" -v
+      - name: Compare CRuby and ZRuby
+        run: script/duel-zruby --processes 6 --markdown tmp/zruby-report.md

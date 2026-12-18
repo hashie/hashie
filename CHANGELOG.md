@@ -10,6 +10,7 @@ Any violations of this scheme are considered to be bugs.
 
 ### Added
 
+* [#686](https://github.com/hashie/hashie/pull/686): Added a workflow that compares the benchmarks on CRuby and ZRuby with Duel - [@dblock](https://github.com/dblock).
 * Your contribution here.
 
 ### Changed
