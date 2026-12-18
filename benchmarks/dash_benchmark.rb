@@ -28,24 +28,6 @@ class CoercedRepositoryDash < Hashie::Dash
   property :topics, coerce: [String]
 end
 
-class IndifferentRepositoryDash < Hashie::Dash
-  include Hashie::Extensions::Dash::IndifferentAccess
-
-  property :id
-  property :name
-  property :full_name
-  property :description
-end
-
-class IndifferentRepositoryTrash < Hashie::Trash
-  include Hashie::Extensions::Dash::IndifferentAccess
-
-  property :id
-  property :title, from: :full_name
-  property :stars, from: :stargazers_count
-  property :topics, transform_with: ->(topics) { topics.join(', ') }
-end
-
 class OwnerDash < Hashie::Dash
   include Hashie::Extensions::IgnoreUndeclared
 
@@ -94,25 +76,6 @@ duel 'Dash.new: coerced properties' do
   CoercedRepositoryDash.new(@attributes)
 end
 
-duel 'Dash.new: String keys with IndifferentAccess' do
-  once { @attributes = repository.slice('id', 'name', 'full_name', 'description').freeze }
-  IndifferentRepositoryDash.new(@attributes)
-end
-
-duel 'Dash: read and write properties with IndifferentAccess' do
-  once { @dash = IndifferentRepositoryDash.new(repository.slice('id', 'name', 'full_name', 'description')) }
-  @dash.name
-  @dash[:full_name]
-  @dash['description']
-  @dash.description = 'A first repository'
-  @dash['name'] = 'Hello-World'
-end
-
-duel 'Trash.new: String keys with IndifferentAccess' do
-  once { @attributes = repository.slice('id', 'full_name', 'stargazers_count', 'topics').freeze }
-  IndifferentRepositoryTrash.new(@attributes)
-end
-
 duel 'Dash.new: coerced nested Dashes' do
   once { @attributes = JSON.parse(REPOSITORY_JSON, symbolize_names: true).slice(:id, :owner, :licenses).freeze }
   NestedRepositoryDash.new(@attributes)
@@ -120,11 +83,6 @@ end
 
 duel 'Dash#to_h: set properties and defaults' do
   once { @dash = RepositoryDash.new(repository_attributes(:id, :name, :full_name, :description)) }
-  @dash.to_h
-end
-
-duel 'Dash#to_h: with IndifferentAccess' do
-  once { @dash = IndifferentRepositoryDash.new(repository.slice('id', 'name', 'full_name')) }
   @dash.to_h
 end
 
