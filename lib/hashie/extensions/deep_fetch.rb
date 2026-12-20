@@ -29,7 +29,7 @@ module Hashie
       #   hash.deep_fetch(:user) # => {}
       def deep_fetch(*args, &block)
         args.reduce(self) do |obj, arg|
-          arg = Integer(arg) if obj.is_a?(::Array)
+          arg = Integer(arg, 10) if obj.is_a?(::Array) && arg.is_a?(String)
           obj.fetch(arg)
         rescue ArgumentError, IndexError, NoMethodError, TypeError => e
           break yield(arg) if block
