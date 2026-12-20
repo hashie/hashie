@@ -1163,7 +1163,7 @@ Use this only when the delegator needs to forward reads for keys that have not b
 
 ### SafeAssignment
 
-This extension can be mixed into a Mash to guard the attempted overwriting of methods by property setters. When mixed in, the Mash will raise an `ArgumentError` if you attempt to write a property with the same name as an existing method.
+This extension can be mixed into a Mash to guard the attempted overwriting of methods by property setters. When mixed in, the Mash will raise an `ArgumentError` if you attempt to write a property with the same name as an existing method. It checks the key as it will be stored, after extensions such as `TransformKeys` change it.
 
 ```ruby
 class SafeMash < ::Hashie::Mash

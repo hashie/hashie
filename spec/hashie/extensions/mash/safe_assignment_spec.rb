@@ -53,4 +53,31 @@ describe Hashie::Extensions::Mash::SafeAssignment do
       end
     end
   end
+
+  context 'when combined with TransformKeys' do
+    subject { klass.new }
+
+    let(:klass) do
+      Class.new(Hashie::Mash) do
+        include Hashie::Extensions::Mash::SafeAssignment
+        include Hashie::Extensions::Mash::TransformKeys
+
+        transform_keys_with(&:downcase)
+      end
+    end
+
+    it 'raises an error when the transformed key conflicts with a method' do
+      expect { subject[:ZIP] = 'Test' }.to raise_error(ArgumentError, 'the property `zip` clashes with an existing method')
+      expect(subject).to be_empty
+    end
+
+    it 'raises an error when a method writer transforms to a conflicting key' do
+      expect { subject.ZIP = 'Test' }.to raise_error(ArgumentError, /`zip` clashes/)
+    end
+
+    it 'assigns a transformed key that does not conflict' do
+      subject[:NAME] = 'Ada'
+      expect(subject.to_hash).to eq('name' => 'Ada')
+    end
+  end
 end
