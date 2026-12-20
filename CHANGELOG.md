@@ -26,7 +26,7 @@ Any violations of this scheme are considered to be bugs.
 
 ### Fixed
 
-* Fixed `Hashie::Array#dig` and `DeepFetch#deep_fetch` reading string indexes with a leading zero as octal, so `'010'` returned the element at index 8 and `'08'` failed instead of reading index 8 - [@Dani-Google](https://github.com/Dani-Google).
+* [#687](https://github.com/hashie/hashie/pull/687): Fixed `Hashie::Array#dig` and `DeepFetch#deep_fetch` reading string indexes with a leading zero as octal, so `'010'` returned the element at index 8 and `'08'` failed instead of reading index 8 - [@Dani-Google](https://github.com/Dani-Google).
 * [#685](https://github.com/hashie/hashie/pull/685): Fixed release preparation specs failing after the 6.1.0 release, which moved the Unreleased link under the release heading - [@dblock](https://github.com/dblock).
 * Your contribution here.
 
