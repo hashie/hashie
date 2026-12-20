@@ -8,6 +8,14 @@ require 'hashie/version'
 # @example Access nested data using a Mash
 #   Hashie::Mash.new(author: { name: 'Ada' }).author.name # => 'Ada'
 module Hashie
+  # Errors raised when recursion exhausts the stack. JRuby raises the Java
+  # error, which a rescue of `SystemStackError` does not catch.
+  STACK_OVERFLOW_ERRORS = [
+    SystemStackError,
+    (Java::JavaLang::StackOverflowError if RUBY_ENGINE == 'jruby')
+  ].compact.freeze
+  private_constant :STACK_OVERFLOW_ERRORS
+
   autoload :Clash,              'hashie/clash'
   autoload :Dash,               'hashie/dash'
   autoload :Hash,               'hashie/hash'

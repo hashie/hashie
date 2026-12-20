@@ -635,6 +635,11 @@ module Hashie
       else
         val
       end
+    # A container that contains itself would be converted forever. Rescuing
+    # the overflow keeps the common path free of any per-container tracking.
+    # The innermost frame raises, so the backtrace is trimmed to stay readable.
+    rescue *STACK_OVERFLOW_ERRORS => e
+      raise ArgumentError, "stack level too deep converting `#{val.class}`, which may contain itself", Array(e.backtrace).last(20)
     end
 
     private

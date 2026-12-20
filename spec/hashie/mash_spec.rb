@@ -723,6 +723,30 @@ describe Hashie::Mash do
       expect(converted.a.c.d).to eq 23
     end
 
+    it 'raises an ArgumentError for a hash that contains itself' do
+      hash = { 'name' => 'Ada' }
+      hash['self'] = hash
+      expect { described_class.new(hash) }.to raise_error(ArgumentError, 'stack level too deep converting `Hash`, which may contain itself')
+    end
+
+    it 'raises an ArgumentError for an array that contains itself' do
+      array = [1]
+      array << array
+      expect { described_class.new(list: array) }.to raise_error(ArgumentError, 'stack level too deep converting `Array`, which may contain itself')
+    end
+
+    it 'keeps the backtrace of the cycle error short' do
+      hash = {}
+      hash['self'] = hash
+      expect { described_class.new(hash) }.to raise_error(ArgumentError) { |error| expect(error.backtrace.size).to be <= 20 }
+    end
+
+    it 'converts a hash referenced more than once without a cycle' do
+      shared = { 'name' => 'Ada' }
+      converted = described_class.new(author: shared, editor: shared, list: [shared])
+      expect([converted.author.name, converted.editor.name, converted.list.first.name]).to eq %w[Ada Ada Ada]
+    end
+
     it 'converts hashes in arrays into Hashie::Mashes' do
       converted = described_class.new(a: [{ b: 12 }, 23])
       expect(converted.a.first.b).to eq 12
@@ -852,6 +876,12 @@ describe Hashie::Mash do
       end
       copy_with_new = allocations.call(&build)
       expect(allocations.call(&copy)).to be <= copy_with_new
+    end
+
+    it 'raises an ArgumentError for a mash that contains itself' do
+      mash = described_class.new
+      mash.custom_writer(:self, mash, false)
+      expect { mash.dup }.to raise_error(ArgumentError, 'stack level too deep converting `Hashie::Mash`, which may contain itself')
     end
   end
 
@@ -1091,6 +1121,12 @@ describe Hashie::Mash do
         expect do
           described_class.load('spec/fixtures/yaml_with_aliases.yml', aliases: false)
         end.to raise_error(Psych::BadAlias, /Alias parsing was not enabled|base_accounts/)
+      end
+
+      it 'raises an ArgumentError for an alias that refers to itself' do
+        expect do
+          described_class.load('spec/fixtures/yaml_with_recursive_aliases.yml')
+        end.to raise_error(ArgumentError, 'stack level too deep converting `Hash`, which may contain itself')
       end
     end
 

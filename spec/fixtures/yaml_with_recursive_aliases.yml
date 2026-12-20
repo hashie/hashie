@@ -1,0 +1,2 @@
+defaults: &defaults
+  nested: *defaults
