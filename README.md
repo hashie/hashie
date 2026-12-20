@@ -833,6 +833,8 @@ end
 
 Mash adds method-style access to Hash keys and recursively wraps nested plain hashes.
 
+Mash raises an `ArgumentError` when it converts a hash or array that contains itself, or one nested too deeply to convert.
+
 Arrays inside a Mash are wrapped in `Hashie::Array`. Its `dig` method accepts string indexes and passes symbol keys through to nested hashes.
 
 ```ruby

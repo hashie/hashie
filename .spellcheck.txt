@@ -39,6 +39,7 @@ autoloaded
 autoloads
 autosave
 axfcampos
+backtrace
 backticks
 deepmergediagram
 badalias
@@ -421,5 +422,6 @@ yardopts
 yjit
 yml
 zipcode
+zykis
 zjit
 zloy
