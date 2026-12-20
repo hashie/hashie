@@ -218,6 +218,25 @@ describe Hashie::Extensions::DeepLocate do
       expect(value).not_to receive(:any?)
       expect(described_class.deep_locate(key_and_value, object)).to eq [object]
     end
+
+    it 'raises an ArgumentError for a hash that contains itself' do
+      object = { title: 'a' }
+      object[:self] = object
+      expect { described_class.deep_locate(key_and_value, object) }
+        .to raise_error(ArgumentError, 'stack level too deep searching nested data, which may contain itself')
+    end
+
+    it 'raises an ArgumentError for an array that contains itself' do
+      list = [{ title: 'a' }]
+      list << list
+      expect { described_class.deep_locate(key_and_value, list) }
+        .to raise_error(ArgumentError, 'stack level too deep searching nested data, which may contain itself')
+    end
+
+    it 'finds a hash referenced more than once without a cycle' do
+      shared = { title: 'b' }
+      expect(described_class.deep_locate(key_and_value, { first: shared, list: [shared] })).to eq [shared, shared]
+    end
   end
 
   context 'if extending an existing object' do
