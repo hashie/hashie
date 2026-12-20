@@ -34,6 +34,11 @@ describe Hashie::Extensions::DeepFind do
     it 'returns nil if it does not find a match' do
       expect(instance.deep_find(:wahoo)).to be_nil
     end
+
+    it 'raises an ArgumentError for a hash that contains itself' do
+      instance[:self] = instance
+      expect { instance.deep_find(:wahoo) }.to raise_error(ArgumentError, /may contain itself/)
+    end
   end
 
   describe '#deep_find_all' do

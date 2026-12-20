@@ -809,6 +809,8 @@ books.deep_locate ->(key, value, _object) { key == :title && value.include?("Rub
 books.deep_locate ->(key, value, _object) { key == :pages && value <= 120 } # => [{:title=>"Ruby for beginners", :pages=>120}, {:title=>"CSS for intermediates", :pages=>80}]
 ```
 
+`DeepLocate`, and `DeepFind` which uses it, raise an `ArgumentError` when they search a hash or array that contains itself, or one nested too deeply to search.
+
 Traversal enumerates nested Enumerables. A stream, which is an Enumerable that responds to `pos` and `rewind` such as a `File`, a `StringIO` or a `Dir`, is not searched and is not read: the comparator receives it as a value only. Traversal can consume the contents of other stateful Enumerables, such as an Enumerator over a file. Use this extension only when enumerating every other nested Enumerable is safe. A matching comparator does not stop traversal into that container. The comparator must not add or remove elements of the collections that are searched: the result of such a search is not defined.
 
 ### StrictKeyAccess

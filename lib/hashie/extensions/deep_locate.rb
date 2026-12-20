@@ -17,6 +17,10 @@ module Hashie
         comparator = _construct_key_comparator(comparator, object) unless comparator.respond_to?(:call)
 
         _deep_locate(comparator, object)
+      # A container that contains itself would be searched forever. Rescuing
+      # the overflow keeps the search free of any per-container tracking.
+      rescue *STACK_OVERFLOW_ERRORS
+        raise ArgumentError, 'stack level too deep searching nested data, which may contain itself'
       end
 
       # Performs a depth-first search on deeply nested data structures for a
