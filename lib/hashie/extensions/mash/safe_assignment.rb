@@ -14,7 +14,10 @@ module Hashie
       #   mash.empty? # => true
       module SafeAssignment
         def custom_writer(key, *args) # :nodoc:
-          raise ArgumentError, "the property `#{key}` clashes with an existing method" if !key?(key) && respond_to?(key, true)
+          # Check the key as it will be stored, so extensions that change keys,
+          # such as TransformKeys, cannot store a key that shadows a method.
+          stored = convert_key(key)
+          raise ArgumentError, "the property `#{stored}` clashes with an existing method" if !key?(stored) && respond_to?(stored, true)
 
           super
         end
