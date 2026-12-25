@@ -1000,6 +1000,18 @@ describe Hashie::Mash do
     end
   end
 
+  describe '#fetch_values' do
+    let(:mash) { described_class.new('key_one' => 1, :key_two => 2) }
+
+    it 'accepts both string and symbol as key' do
+      expect(mash.fetch_values(:key_one, 'key_two')).to eq([1, 2])
+    end
+
+    it 'calls the block for a missing key' do
+      expect(mash.fetch_values(:key_one, :key_three) { |key| "no #{key}" }).to eq([1, 'no key_three'])
+    end
+  end
+
   describe '#values_at' do
     let(:hash) { { 'key_one' => 1, :key_two => 2 } }
     let(:mash) { described_class.new(hash) }
@@ -1308,6 +1320,31 @@ describe Hashie::Mash do
       call_two = described_class.quiet
       expect(described_class.instance_variable_get('@memoized_classes').count).to eq(1)
       expect(call_one).to eq(call_two)
+    end
+  end
+
+  describe '#filter' do
+    subject(:mash) { described_class.new(a: 'apple', b: 4) }
+
+    it 'returns a Hashie::Mash like #select' do
+      filtered = mash.filter { |_k, v| v.is_a? String }
+      expect(filtered).to be_a(described_class)
+      expect(filtered.a).to eq('apple')
+      expect(filtered.b?).to be(false)
+    end
+  end
+
+  describe '#store' do
+    subject(:mash) { described_class.new }
+
+    it 'converts the key and the value like #[]=' do
+      mash.store(:user, { name: 'Ada' })
+      expect(mash.keys).to eq(['user'])
+      expect(mash.user.name).to eq('Ada')
+    end
+
+    it 'returns the value' do
+      expect(mash.store(:a, 1)).to eq(1)
     end
   end
 
