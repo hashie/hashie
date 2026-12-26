@@ -134,6 +134,48 @@ describe Hashie::Extensions::IndifferentAccess do
           expect(merged.keys).to eq(%w[name age owner])
         end
 
+        it 'resolves conflicts with a block for Symbol keys' do
+          yielded = []
+          merged = indifferent_hash.public_send(method, { age: 1, city: 'London' }, age: 2) do |key, old, new|
+            yielded << key
+            old + new
+          end
+
+          expect(merged['age']).to eq(39)
+          expect(merged['city']).to eq('London')
+          expect(yielded).to eq(%w[age age])
+        end
+
+        it 'converts the nested hashes when resolving conflicts with a block' do
+          merged = indifferent_hash.public_send(method, owner: { id: 1 }) { |_key, _old, new| new }
+
+          expect(merged['owner'][:id]).to eq(1)
+          expect(merged['owner']).to be_indifferent_access
+        end
+
+        it 'merges an object that converts to a Hash with a block' do
+          merged = indifferent_hash.public_send(method, hash_like) { |_key, old, new| old + new }
+
+          expect(merged['age']).to eq(73)
+        end
+
+        it 'raises for an argument that does not convert to a Hash' do
+          expect { indifferent_hash.public_send(method, 1) }
+            .to raise_error(TypeError, 'no implicit conversion of Integer into Hash')
+          expect { indifferent_hash.public_send(method, nil) }
+            .to raise_error(TypeError, 'no implicit conversion of nil into Hash')
+        end
+
+        it 'goes through an overridden indifferent_update' do
+          klass.class_eval do
+            def indifferent_update(other_hash)
+              super(other_hash.merge(updated: true))
+            end
+          end
+
+          expect(indifferent_hash.public_send(method, age: 37)['updated']).to be(true)
+        end
+
         it 'leaves the other keys alone' do
           owner = indifferent_hash['owner']
           expect(indifferent_hash).not_to receive(:convert!)
@@ -411,6 +453,26 @@ describe Hashie::Extensions::IndifferentAccess do
       it 'does not change the ancestors of the injected object class' do
         h.update(baz: { qux: 'abc' })
         expect({}).not_to respond_to(:indifferent_access?)
+      end
+
+      it 'returns self' do
+        expect(h.update(baz: 'qux')).to equal(h)
+      end
+
+      it 'updates from several hashes' do
+        h.update({ baz: 'qux' }, 'foo' => 'baz')
+        expect(h[:foo]).to eq 'baz'
+        expect(h[:baz]).to eq 'qux'
+      end
+
+      it 'resolves conflicts with a block, whatever the key type' do
+        h.update({ foo: '-1' }, 'foo' => '-2') { |_key, old, new| old + new }
+        expect(h[:foo]).to eq 'bar-1-2'
+      end
+
+      it 'resolves conflicts with a block when updating from an indifferent hash' do
+        h.update(subject.build(foo: '-1')) { |_key, old, new| old + new }
+        expect(h[:foo]).to eq 'bar-1'
       end
     end
 

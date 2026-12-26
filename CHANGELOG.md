@@ -31,6 +31,7 @@ Any violations of this scheme are considered to be bugs.
 * [#689](https://github.com/hashie/hashie/pull/689): Fixed `DeepLocate` and `DeepFind` raising `SystemStackError` on a hash or array that contains itself. They now raise `ArgumentError` - [@Zykis1024](https://github.com/Zykis1024) and [@dblock](https://github.com/dblock).
 * [#690](https://github.com/hashie/hashie/pull/690): Fixed `Mash::SafeAssignment` checking the key given to `[]=` and method writers before `Mash::TransformKeys` changed it, which let a transformed key shadow a method. It now checks the stored key, as `Mash.new` already did - [@Zykis1024](https://github.com/Zykis1024) and [@dblock](https://github.com/dblock).
 * [#693](https://github.com/hashie/hashie/pull/693): Fixed `Mash#store` and `Mash#fetch_values` not converting their keys, `Mash#filter` returning a `Hash` instead of a `Mash`, `Mash#select` raising `NoMethodError` without a block, and `IndifferentAccess#fetch_values` not finding symbol keys - [@vikashagarwal](https://github.com/vikashagarwal).
+* [#692](https://github.com/hashie/hashie/pull/692): Fixed `IndifferentAccess#merge` and `#merge!` not calling their block for a Symbol key that matches a stored key, and `#update` ignoring its block, returning its argument instead of the receiver and accepting only one hash - [@cleoanka](https://github.com/cleoanka).
 * Your contribution here.
 
 ### Security

@@ -57,6 +57,28 @@ describe Hashie::Extensions::Dash::IndifferentAccess do
     end
   end
 
+  %i[merge merge!].each do |method|
+    describe "##{method}" do
+      let(:instance) { DashWithIndifferentAccess.new(name: 'Ada') }
+
+      it 'merges a Symbol or String key' do
+        expect(instance.public_send(method, name: 'Grace').name).to eq('Grace')
+        expect(instance.public_send(method, 'name' => 'Joan').name).to eq('Joan')
+      end
+
+      it 'resolves conflicts with a block' do
+        merged = instance.public_send(method, name: ' Lovelace') { |_key, old, new| old + new }
+
+        expect(merged).to be_a(DashWithIndifferentAccess)
+        expect(merged.name).to eq('Ada Lovelace')
+      end
+
+      it 'raises for an undeclared property' do
+        expect { instance.public_send(method, age: 36) { |_key, _old, new| new } }.to raise_error(NoMethodError)
+      end
+    end
+  end
+
   it 'updates' do
     instance = DashWithIndifferentAccess.new
     instance['name'] = 'Updated String'
