@@ -1332,6 +1332,22 @@ describe Hashie::Mash do
       expect(filtered.a).to eq('apple')
       expect(filtered.b?).to be(false)
     end
+
+    it 'returns an enumerator without a block' do
+      enumerator = mash.filter
+      expect(enumerator.size).to eq(2)
+      expect(enumerator.with_index { |_, index| index.zero? }).to eq(described_class.new(a: 'apple'))
+    end
+
+    it 'uses the select of a subclass' do
+      subclass = Class.new(described_class) do
+        def select
+          super.merge(selected: true)
+        end
+      end
+
+      expect(subclass.new(a: 1).filter { true }).to eq('a' => 1, 'selected' => true)
+    end
   end
 
   describe '#store' do

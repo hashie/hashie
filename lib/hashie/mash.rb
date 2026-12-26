@@ -318,13 +318,17 @@ module Hashie
     #   selected.name # => 'Ada'
     #   selected.key?(:age) # => false
     def select(&blk)
+      return to_enum(:select) { size } unless blk
+
       self.class.new(super)
     end
 
     # @example Filter entries like select does
     #   filtered = Hashie::Mash.new(name: 'Ada', age: 36).filter { |key, _value| key == 'name' }
     #   filtered.name # => 'Ada'
-    alias filter select
+    def filter(&blk)
+      select(&blk)
+    end
 
     # @example Make a shallow copy using the original Hash duplication
     #   mash = Hashie::Mash.new(user: { name: 'Ada' })

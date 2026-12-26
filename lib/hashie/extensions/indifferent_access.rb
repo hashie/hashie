@@ -39,7 +39,7 @@ module Hashie
           alias_method :regular_writer, :[]= unless method_defined?(:regular_writer)
           alias_method :[]=, :indifferent_writer
           alias_method :store, :indifferent_writer
-          %w[default update replace fetch delete key? values_at fetch_values].each do |m|
+          %w[default update replace fetch delete key? values_at].each do |m|
             alias_method "regular_#{m}", m unless method_defined?("regular_#{m}")
             alias_method m, "indifferent_#{m}"
           end
@@ -188,9 +188,9 @@ module Hashie
 
       # @example Fetch multiple values using mixed key types
       #   hash = Hashie::Extensions::IndifferentAccess.inject({ name: 'Ada', age: 42 })
-      #   hash.indifferent_fetch_values(:name, 'age') # => ['Ada', 42]
-      def indifferent_fetch_values(*keys, &block)
-        regular_fetch_values(*keys.map { |key| convert_key(key) }, &block)
+      #   hash.fetch_values(:name, 'age') # => ['Ada', 42]
+      def fetch_values(*keys, &block)
+        super(*keys.map { |key| convert_key(key) }, &block)
       end
 
       # @example Identify an indifferent hash
