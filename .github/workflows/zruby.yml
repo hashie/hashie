@@ -1,0 +1,52 @@
+name: ZRuby
+
+# Compares Hashie's benchmarks on CRuby with ZRuby (https://github.com/tenderlove/zruby), on the same code.
+# ZRuby publishes macOS arm64 builds only. This check reports and should not be required.
+# It doesn't run for changes to lib alone, to keep a macOS job off most pull requests.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .duel.rb
+      - benchmarks/**
+      - gemfiles/duel.gemfile
+      - .github/workflows/zruby.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  duel:
+    name: Duel (CRuby and ZRuby)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      BUNDLE_GEMFILE: gemfiles/duel.gemfile
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set Up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+      - name: Download ZRuby
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # The release to compare with, and its archive's SHA-256. To move to another release, change both
+          # here and in CONTRIBUTING: `shasum -a 256 zruby-aarch64-macos.tar.gz` gives the checksum.
+          ZRUBY_RELEASE: v2026-12-26-1449+c3964b6
+          ZRUBY_SHA256: 7d165a2dd049eea7cba213ad99974ff4af15062783995139d11416025595a3fc
+        run: |
+          gh release download "$ZRUBY_RELEASE" --repo tenderlove/zruby --pattern zruby-aarch64-macos.tar.gz --dir tmp
+          (cd tmp && echo "$ZRUBY_SHA256  zruby-aarch64-macos.tar.gz" | shasum -a 256 -c && tar -xzf zruby-aarch64-macos.tar.gz)
+          tmp/zruby-aarch64-macos/bin/zruby -v
+      - name: Compare CRuby and ZRuby
+        # Fewer workers than .duel.rb asks for, as the runner has 3 CPUs and 7 GB. Duel adds its report to the job's summary.
+        # The time limit is under the job's, so a slow run ends with a report.
+        run: bundle exec duel runtimes --processes 6 --time-limit 1500

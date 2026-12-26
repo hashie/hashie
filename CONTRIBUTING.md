@@ -52,6 +52,18 @@ BUNDLE_GEMFILE=gemfiles/duel.gemfile bundle exec duel
 
 `duel --base v6.0.0` compares the working tree with another ref, `--filter PermissiveRespondTo` selects scenarios, and `--json PATH` exports per-iteration results. Duel computes ratios between refs for the same scenario, not between extension and plain `Mash` scenarios; the old within-ref comparison tables and byte-memory report are not preserved.
 
+The ZRuby workflow runs the same benchmarks on CRuby and on [ZRuby](https://github.com/tenderlove/zruby), a Ruby implementation in Zig, with `duel runtimes`. `.duel.rb` names four runtimes: `interpreter`, `yjit`, `zjit` and `zruby`. The report says how many times slower or faster each one is than the interpreter. It never fails on a ratio, and the check should not be required. Duel leaves out a benchmark file that ZRuby can't load and says why, so a benchmark of something ZRuby doesn't support yet goes in a file of its own, as in `benchmarks/dash_indifferent_access_benchmark.rb`. The job's summary has the report. To run the comparison on an Apple Silicon Mac, with the [ZRuby release](https://github.com/tenderlove/zruby/releases) that the workflow pins:
+
+```
+gh release download 'v2026-12-26-1449+c3964b6' --repo tenderlove/zruby --pattern zruby-aarch64-macos.tar.gz --dir tmp --clobber
+(cd tmp && echo '7d165a2dd049eea7cba213ad99974ff4af15062783995139d11416025595a3fc  zruby-aarch64-macos.tar.gz' | shasum -a 256 -c && tar -xzf zruby-aarch64-macos.tar.gz)
+BUNDLE_GEMFILE=gemfiles/duel.gemfile bundle exec duel runtimes
+```
+
+That starts the 24 workers that `.duel.rb` asks for on each runtime; the workflow passes `--processes 6`, which is quicker. On a Ruby built without YJIT or ZJIT, Duel reports those two as errors and exits 1. Name the runtimes to compare instead, as in `duel runtimes interpreter zruby`. Set `ZRUBY` to the path of a `zruby` binary that is somewhere else.
+
+To move to another ZRuby release, change the tag and the checksum here and in `.github/workflows/zruby.yml`. `shasum -a 256 zruby-aarch64-macos.tar.gz` gives the checksum of a downloaded archive.
+
 #### Write Tests
 
 Try to write a test that reproduces the problem you're trying to fix or describes a feature that you want to build. Add to [spec/hashie](spec/hashie).
