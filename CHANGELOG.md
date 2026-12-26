@@ -36,6 +36,7 @@ Any violations of this scheme are considered to be bugs.
 * [#699](https://github.com/hashie/hashie/pull/699): Fixed `to_h` returning each property under both a Symbol and a String key on a `Dash` that includes `IndifferentAccess` - [@dblock](https://github.com/dblock).
 * [#702](https://github.com/hashie/hashie/pull/702): Fixed a `Dash` with `IndifferentAccess` skipping its property checks in `update` and `merge!` when the argument also has indifferent access - [@dblock](https://github.com/dblock).
 * [#705](https://github.com/hashie/hashie/pull/705): Fixed `Dash#replace` dropping a required property without an error. It now raises `ArgumentError` and leaves the `Dash` unchanged. With `IndifferentAccess` or `Coercion` it also restores defaults - [@dblock](https://github.com/dblock).
+* [#711](https://github.com/hashie/hashie/pull/711): Fixed `Dash#replace` so it evaluates Proc defaults for omitted properties - [@akzarma](https://github.com/akzarma).
 * Your contribution here.
 
 ### Security

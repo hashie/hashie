@@ -247,9 +247,14 @@ module Hashie
     #   dash.to_h # => { name: 'Ada', age: nil }
     def replace(other_hash)
       previous = {}.replace(self)
-      other_hash = self.class.defaults.merge(other_hash)
-      (keys - other_hash.keys).each { |key| delete(key) }
-      other_hash.each { |key, value| self[key] = value }
+      defaults = self.class.defaults
+      if defaults.each_value.any?(Proc)
+        _replace_with_proc_defaults(other_hash, defaults)
+      else
+        other_hash = defaults.merge(other_hash)
+        (keys - other_hash.keys).each { |key| delete(key) }
+        other_hash.each { |key, value| self[key] = value }
+      end
       _assert_required_attributes_set!
       self
     rescue StandardError
@@ -333,6 +338,30 @@ module Hashie
       end
     end
 
+    def _replace_with_proc_defaults(other_hash, defaults)
+      supplied = {}.merge(other_hash)
+      deferred_defaults = defaults.select { |property, value| value.is_a?(Proc) && !supplied.key?(property) }
+      replacement = defaults.merge(supplied)
+      deferred_defaults.each_key { |property| replacement.delete(property) }
+
+      previous_requirements = @deferred_replace_requirements
+      required_checks = []
+      begin
+        # A nil value's requirement can depend on a default computed below.
+        @deferred_replace_requirements = required_checks
+        (keys - replacement.keys).each { |key| delete(key) }
+        replacement.each { |property, value| self[property] = value }
+        deferred_defaults.each do |property, factory|
+          next if key?(property)
+
+          self[property] = factory.arity == 1 ? factory.call(self) : factory.call
+        end
+      ensure
+        @deferred_replace_requirements = previous_requirements unless frozen?
+      end
+      required_checks.each { |property| _assert_property_set!(property) }
+    end
+
     def _assert_property_exists!(property)
       _fail_no_property_error!(property) unless self.class.property?(property)
     end
@@ -348,7 +377,13 @@ module Hashie
     end
 
     def _assert_property_required!(property, value)
-      _fail_property_required_error!(property) if value.nil? && _required?(property)
+      return unless value.nil?
+
+      if @deferred_replace_requirements
+        @deferred_replace_requirements << property
+      elsif _required?(property)
+        _fail_property_required_error!(property)
+      end
     end
 
     def _fail_property_required_error!(property)
