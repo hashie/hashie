@@ -109,7 +109,17 @@ The runner executes Ruby without rewriting output comments into assertions. Exam
 
 #### Update Changelog
 
-Add a line to [CHANGELOG](CHANGELOG.md) under *Unreleased*. Make it look like every other line, including your name and link to your Github account.
+Add a line to [CHANGELOG](CHANGELOG.md) under *Unreleased*. Make it look like every other line, including the pull request number, your name and link to your Github account.
+
+```
+* [#123](https://github.com/hashie/hashie/pull/123): Reticulated splines - [@contributor](https://github.com/contributor).
+```
+
+Include the pull request number in your first commit. Issues and pull requests share one sequence of numbers, so your pull request gets the next number after the newest issue or pull request. Find the newest number on the [issues page](https://github.com/hashie/hashie/issues?q=sort%3Acreated-desc), or with `gh`, and add one.
+
+```
+gh api 'repos/hashie/hashie/issues?state=all&per_page=1' --jq '.[0].number'
+```
 
 There are several categorizations of changes that you can choose from. Add your line to the appropriate section, following these conventions:
 
@@ -157,15 +167,9 @@ git rebase upstream/master
 git push origin my-feature-branch -f
 ```
 
-#### Update CHANGELOG Again
+#### Check the Pull Request Number
 
-Update the [CHANGELOG](CHANGELOG.md) with the pull request number. A typical entry looks as follows.
-
-```
-* [#123](https://github.com/hashie/hashie/pull/123): Reticulated splines - [@contributor](https://github.com/contributor).
-```
-
-Amend your previous commit and force push the changes.
+Someone else may open an issue or a pull request before you do, so check that the number in your [CHANGELOG](CHANGELOG.md) line matches your pull request. If it doesn't, correct both the label and the URL. Amend your previous commit and force push the changes, instead of adding a commit.
 
 ```
 git commit --amend

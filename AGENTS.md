@@ -22,4 +22,5 @@
 - Keep Markdown prose paragraphs on one line; do not hard-wrap them.
 - Update the README table of contents when adding or removing headings.
 - Preserve every `Your contribution here.` placeholder in `CHANGELOG.md`; add entries without replacing the placeholders.
+- Put the pull request number in the `CHANGELOG.md` entry in the first commit. Predict it as the newest issue or pull request number plus one, from `gh api 'repos/hashie/hashie/issues?state=all&per_page=1' --jq '.[0].number'`. After opening the pull request, check the number. If it is wrong, correct the label and the URL, amend the commit, and force push. Do not add a second commit for it.
 - Document changes to compatibility or supported Ruby versions in `UPGRADING.md`.
