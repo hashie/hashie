@@ -412,6 +412,22 @@ describe Hashie::Extensions::IndifferentAccess do
         h.update(baz: { qux: 'abc' })
         expect({}).not_to respond_to(:indifferent_access?)
       end
+
+      it 'returns the receiver for a plain hash' do
+        expect(h.update(baz: 'qux')).to equal(h)
+      end
+
+      it 'returns the receiver for a hash that has indifferent access' do
+        expect(h.update(subject.build(baz: 'qux'))).to equal(h)
+      end
+
+      it 'copies a hash that has indifferent access with the regular update' do
+        other = subject.build(baz: 'qux')
+        expect(h).to receive(:regular_update).with(other).and_call_original
+        expect(h.update(other)).to equal(h)
+        expect(h['foo']).to eq 'bar'
+        expect(h[:baz]).to eq 'qux'
+      end
     end
 
     describe '#replace' do
