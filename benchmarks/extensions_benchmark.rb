@@ -148,3 +148,16 @@ duel 'IndifferentAccess#merge: one key into a nested JSON response' do
   once { @hash = IndifferentHash.new(repository) }
   @hash.merge(stargazers_count: 81)
 end
+
+duel 'IndifferentAccess#merge!: resolve a conflict on a Symbol key with a block' do
+  once { @hash = IndifferentHash.new(repository) }
+  @hash.merge!(stargazers_count: 81) { |_key, _old, new| new }
+end
+
+duel 'IndifferentAccess#merge!: resolve a conflict with an indifferent hash with a block' do
+  once do
+    @hash = IndifferentHash.new(repository)
+    @other = IndifferentHash.new(stargazers_count: 81)
+  end
+  @hash.merge!(@other) { |_key, _old, new| new }
+end
