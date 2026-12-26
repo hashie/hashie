@@ -49,6 +49,7 @@ Any violations of this scheme are considered to be bugs.
 * [#692](https://github.com/hashie/hashie/pull/692): Fixed `IndifferentAccess#merge` and `#merge!` not calling their block for a Symbol key that matches a stored key, and `#update` ignoring its block, returning its argument instead of the receiver and accepting only one hash - [@cleoanka](https://github.com/cleoanka).
 * [#716](https://github.com/hashie/hashie/pull/716): Fixed a `Trash` with `IndifferentAccess` not finding a translation that is defined after the first lookup, in the class or in its parent - [@dblock](https://github.com/dblock).
 * [#717](https://github.com/hashie/hashie/pull/717): Fixed `MethodAccessWithOverride` raising `NoMethodError` for the keys that follow a `methods` key - [@dblock](https://github.com/dblock).
+* [#711](https://github.com/hashie/hashie/pull/711): Fixed `Dash#replace` so it evaluates Proc defaults for omitted properties and checks required properties against the resulting values - [@akzarma](https://github.com/akzarma).
 * Your contribution here.
 
 ### Security
