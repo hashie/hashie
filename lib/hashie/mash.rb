@@ -307,6 +307,8 @@ module Hashie
     #   mash.reject { |key, _value| key == 'age' }.to_hash # => { 'name' => 'Ada' }
     #   mash.age # => 36
     def reject(&blk)
+      return to_enum(:reject) { size } unless blk
+
       self.class.new(super)
     end
 
@@ -578,6 +580,8 @@ module Hashie
     #   transformed.visits # => 6
     #   transformed.class # => Hashie::Mash
     def transform_values(&blk)
+      return to_enum(:transform_values) { size } unless blk
+
       self.class.new(super)
     end
 
@@ -602,6 +606,8 @@ module Hashie
     #   transformed['NAME'] # => 'Ada'
     #   transformed.class # => Hashie::Mash
     def transform_keys(&blk)
+      return to_enum(:transform_keys) { size } unless blk
+
       self.class.new(super)
     end
 

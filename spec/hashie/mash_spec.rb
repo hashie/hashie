@@ -1286,6 +1286,12 @@ describe Hashie::Mash do
         expect(sub_mash.reject { |_key, value| value.is_a?(Integer) }).to be_a(subclass)
       end
     end
+
+    it 'returns an enumerator without a block' do
+      enumerator = mash.reject
+      expect(enumerator.size).to eq(2)
+      expect(enumerator.with_index { |_, index| index.zero? }).to be_a(described_class).and eq('b' => 4)
+    end
   end
 
   describe '#select' do
@@ -1402,6 +1408,12 @@ describe Hashie::Mash do
       end
     end
 
+    it 'returns an enumerator without a block' do
+      enumerator = mash.transform_values
+      expect(enumerator.size).to eq(1)
+      expect(enumerator.with_index(1) { |value, index| value + index }).to be_a(described_class).and eq('a' => 2)
+    end
+
     describe '#compact' do
       subject(:mash) { described_class.new(a: 1, b: nil) }
 
@@ -1466,6 +1478,12 @@ describe Hashie::Mash do
       it 'creates an instance of subclass' do
         expect(sub_mash.transform_keys { |k| k + k }).to be_a(subclass)
       end
+    end
+
+    it 'returns an enumerator without a block' do
+      enumerator = mash.transform_keys
+      expect(enumerator.size).to eq(2)
+      expect(enumerator.with_index { |key, index| "#{key}#{index}" }).to be_a(described_class).and eq('a0' => 1, 'b1' => 2)
     end
   end
 
