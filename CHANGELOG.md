@@ -41,6 +41,7 @@ Any violations of this scheme are considered to be bugs.
 * [#705](https://github.com/hashie/hashie/pull/705): Fixed `Dash#replace` dropping a required property without an error. It now raises `ArgumentError` and leaves the `Dash` unchanged. With `IndifferentAccess` or `Coercion` it also restores defaults - [@dblock](https://github.com/dblock).
 * [#707](https://github.com/hashie/hashie/pull/707): Fixed `Mash#reject`, `Mash#transform_values` and `Mash#transform_keys` raising `NoMethodError` without a block. They now return an `Enumerator` - [@vikashagarwal](https://github.com/vikashagarwal).
 * [#714](https://github.com/hashie/hashie/pull/714): Fixed the release workflow missing the `actions: read` permission that ruby-gem-release needs since 0.11.0 - [@dblock](https://github.com/dblock).
+* [#692](https://github.com/hashie/hashie/pull/692): Fixed `IndifferentAccess#merge` and `#merge!` not calling their block for a Symbol key that matches a stored key, and `#update` ignoring its block, returning its argument instead of the receiver and accepting only one hash - [@cleoanka](https://github.com/cleoanka).
 * Your contribution here.
 
 ### Security

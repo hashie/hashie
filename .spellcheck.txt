@@ -79,6 +79,7 @@ chainerror
 changelog
 cheung
 classmethods
+cleoanka
 codeclimate
 coercable
 coercible
