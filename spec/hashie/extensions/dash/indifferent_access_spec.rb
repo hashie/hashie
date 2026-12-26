@@ -265,6 +265,176 @@ describe Hashie::Extensions::Dash::IndifferentAccess do
     end
   end
 
+  describe '#to_h' do
+    extensions = {
+      'Hashie::Extensions::IndifferentAccess' => Hashie::Extensions::IndifferentAccess,
+      'Hashie::Extensions::Dash::IndifferentAccess' => described_class
+    }
+
+    extensions.each do |name, extension|
+      context "with #{name}" do
+        let(:dash_class) do
+          Class.new(Hashie::Dash) do
+            include extension
+
+            property :name
+            property :age, default: 36
+            property 'city'
+          end
+        end
+
+        it 'returns each property once under a string key' do
+          expect(dash_class.new(name: 'Ada').to_h).to eq('name' => 'Ada', 'age' => 36, 'city' => nil)
+        end
+
+        it 'returns the same hash for a value set with a string key' do
+          expect(dash_class.new('name' => 'Ada').to_h).to eq('name' => 'Ada', 'age' => 36, 'city' => nil)
+        end
+
+        it 'includes properties that are not set' do
+          expect(dash_class.new.to_h).to eq('name' => nil, 'age' => 36, 'city' => nil)
+        end
+
+        it 'includes a property declared with a string' do
+          expect(dash_class.new(city: 'London').to_h).to eq('name' => nil, 'age' => 36, 'city' => 'London')
+        end
+
+        it 'prefers a set value over the default' do
+          expect(dash_class.new(age: 37).to_h).to eq('name' => nil, 'age' => 37, 'city' => nil)
+        end
+
+        it 'returns nil for a property with a default that was set to nil' do
+          dash = dash_class.new
+          dash[:age] = nil
+          expect(dash.to_h).to eq('name' => nil, 'age' => nil, 'city' => nil)
+        end
+
+        it 'returns a plain Hash' do
+          hash = dash_class.new(name: 'Ada').to_h
+          expect(hash).to be_instance_of(Hash)
+          expect(hash).not_to respond_to(:indifferent_access?)
+          expect(hash[:name]).to be_nil
+        end
+
+        it 'does not change the Dash' do
+          dash = dash_class.new(name: 'Ada')
+          dash.to_h
+          expect(dash.keys).to eq(%w[name age])
+        end
+
+        it 'returns the properties of a subclass' do
+          subclass = Class.new(dash_class) { property :email }
+          expect(subclass.new(email: 'ada@example.org').to_h).to eq(
+            'name' => nil, 'age' => 36, 'city' => nil, 'email' => 'ada@example.org'
+          )
+        end
+
+        it 'returns a property declared after the extension is included' do
+          dash_class.property :email
+          expect(dash_class.new(email: 'ada@example.org').to_h).to include('email' => 'ada@example.org')
+          expect(dash_class.new.to_h.keys).to eq(%w[name age city email])
+        end
+
+        it 'keeps a nested Dash as a value' do
+          child = dash_class.new(name: 'Ada')
+          parent = dash_class.new(name: child)
+          expect(parent.to_h).to eq('name' => child, 'age' => 36, 'city' => nil)
+          expect(parent.to_h['name'].to_h).to eq('name' => 'Ada', 'age' => 36, 'city' => nil)
+        end
+
+        it 'returns the properties of a Trash under string keys' do
+          trash_class = Class.new(Hashie::Trash) do
+            include extension
+
+            property :name, from: :full_name
+            property :age, default: 36
+            property :city
+          end
+          expect(trash_class.new(full_name: 'Ada').to_h).to eq('name' => 'Ada', 'age' => 36, 'city' => nil)
+          expect(trash_class.new('full_name' => 'Ada').to_h).to eq('name' => 'Ada', 'age' => 36, 'city' => nil)
+        end
+
+        it 'returns the properties of a subclass that includes the extension again' do
+          subclass = Class.new(dash_class) do
+            include extension
+
+            property :email
+          end
+          expect(subclass.new(email: 'ada@example.org').to_h).to eq(
+            'name' => nil, 'age' => 36, 'city' => nil, 'email' => 'ada@example.org'
+          )
+        end
+
+        it 'keeps what a parent adds in its own to_h' do
+          parent = Class.new(Hashie::Dash) do
+            property :name
+
+            def to_h
+              super.merge(extra: 1)
+            end
+          end
+          subclass = Class.new(parent) { include extension }
+          expect(subclass.new(name: 'Ada').to_h).to eq('name' => 'Ada', 'extra' => 1)
+        end
+
+        context 'with Hashie::Extensions::Dash::Lazy' do
+          orders = {
+            'included first' => [Hashie::Extensions::Dash::Lazy, extension],
+            'included last' => [extension, Hashie::Extensions::Dash::Lazy]
+          }
+
+          orders.each do |order, modules|
+            context order do
+              let(:lazy_class) do
+                Class.new(Hashie::Dash) do
+                  modules.each { |mod| include mod }
+
+                  property :name
+                  property :age
+                end
+              end
+
+              it 'loads every property' do
+                dash = lazy_class.new { |key| "lazy #{key}" }
+                expect(dash.to_h).to eq('name' => 'lazy name', 'age' => 'lazy age')
+              end
+
+              it 'returns values given without a loader' do
+                expect(lazy_class.new(name: 'Ada').to_h).to eq('name' => 'Ada', 'age' => nil)
+              end
+            end
+          end
+        end
+
+        it 'keeps the keys that #to_hash returns' do
+          expect(dash_class.new(name: 'Ada').to_hash).to eq('age' => 36, 'name' => 'Ada')
+        end
+      end
+    end
+
+    it 'returns string keys when the extension is included after the properties are declared' do
+      dash_class = Class.new(Hashie::Dash) do
+        property :name
+        property :age, default: 36
+
+        include Hashie::Extensions::IndifferentAccess
+      end
+      expect(dash_class.new(name: 'Ada').to_h).to eq('name' => 'Ada', 'age' => 36)
+    end
+
+    it 'returns string keys when a subclass includes the extension' do
+      parent = Class.new(Hashie::Dash) { property :name }
+      subclass = Class.new(parent) { include Hashie::Extensions::IndifferentAccess }
+      expect(subclass.new(name: 'Ada').to_h).to eq('name' => 'Ada')
+      expect(parent.new(name: 'Ada').to_h).to eq(name: 'Ada')
+    end
+
+    it 'leaves a Dash without the extension with symbol keys' do
+      dash_class = Class.new(Hashie::Dash) { property :name }
+      expect(dash_class.new(name: 'Ada').to_h).to eq(name: 'Ada')
+    end
+  end
+
   context 'initialized with both prefers last assignment' do
     it 'string, then symbol' do
       instance = DashWithIndifferentAccess.new('name' => 'First', name: 'Last')
