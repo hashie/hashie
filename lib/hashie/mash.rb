@@ -591,6 +591,22 @@ module Hashie
       self.class.new(super)
     end
 
+    # Transforms values in place, converting them like an assignment does.
+    # A Mash that the block returns unchanged stays the same object.
+    #
+    # @example Transform values into nested Mashes
+    #   mash = Hashie::Mash.new(user: 'Ada')
+    #   mash.transform_values! { |value| { name: value } }
+    #   mash.user.name # => 'Ada'
+    def transform_values!(&blk)
+      return super unless blk
+
+      super do |value|
+        transformed = yield(value)
+        transformed.equal?(value) && value.is_a?(Mash) ? value : convert_value(transformed)
+      end
+    end
+
     # Returns a new instance of the class it was called on, with nil values
     # removed.
     #
@@ -611,10 +627,36 @@ module Hashie
     #   transformed = Hashie::Mash.new(name: 'Ada').transform_keys(&:upcase)
     #   transformed['NAME'] # => 'Ada'
     #   transformed.class # => Hashie::Mash
-    def transform_keys(&blk)
-      return to_enum(:transform_keys) { size } unless blk
+    #
+    # @example Rename keys using either key form
+    #   Hashie::Mash.new(name: 'Ada').transform_keys(name: :first_name).first_name # => 'Ada'
+    def transform_keys(*mapping, &blk)
+      return to_enum(:transform_keys, *mapping) { size } if mapping.empty? && !blk
 
-      self.class.new(super)
+      self.class.new(super(*mapping.map { |hash| _convert_mapping(hash) }, &blk))
+    end
+
+    # Transforms keys in place, converting them like an assignment does.
+    # The values are left alone.
+    #
+    # @example Read the values using the new keys
+    #   mash = Hashie::Mash.new(name: 'Ada')
+    #   mash.transform_keys! { |key| :"first_#{key}" }
+    #   mash.first_name # => 'Ada'
+    def transform_keys!(*mapping, &blk)
+      return super if mapping.empty? && !blk
+
+      # The new keys are converted in an empty copy, so that the current keys
+      # don't matter and an error in the conversion changes nothing. The copy
+      # keeps the modules, singleton methods and instance variables.
+      renamed = clone(freeze: false).clear
+      mapping = mapping.map { |hash| _convert_mapping(hash) }
+      {}.update(self).transform_keys(*mapping, &blk).each_pair do |key, value|
+        renamed.regular_writer(renamed.send(:_assignable_key, key), value)
+      end
+      clear
+      renamed.each_pair { |key, value| regular_writer(key, value) }
+      self
     end
 
     # @example Exclude symbol keys from a copy
@@ -636,6 +678,17 @@ module Hashie
       else
         [method_name.is_a?(Symbol) ? method_name.to_s : name, nil]
       end
+    end
+
+    # The key that an assignment stores.
+    def _assignable_key(key)
+      convert_key(key)
+    end
+
+    # Converts the keys to look up, or leaves the argument for Hash to reject.
+    def _convert_mapping(mapping)
+      hash = ::Hash.try_convert(mapping)
+      hash ? hash.to_h { |key, value| [convert_key(key), value] } : mapping
     end
 
     def _method_suffix(method_name)
