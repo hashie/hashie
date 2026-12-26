@@ -186,6 +186,13 @@ module Hashie
         indices.map { |i| self[i] }
       end
 
+      # @example Fetch multiple values using mixed key types
+      #   hash = Hashie::Extensions::IndifferentAccess.inject({ name: 'Ada', age: 42 })
+      #   hash.fetch_values(:name, 'age') # => ['Ada', 42]
+      def fetch_values(*keys, &block)
+        super(*keys.map { |key| convert_key(key) }, &block)
+      end
+
       # @example Identify an indifferent hash
       #   hash = Hashie::Extensions::IndifferentAccess.inject({})
       #   hash.indifferent_access? # => true

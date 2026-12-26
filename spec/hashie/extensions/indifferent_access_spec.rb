@@ -320,6 +320,18 @@ describe Hashie::Extensions::IndifferentAccess do
       end
     end
 
+    describe '#fetch_values' do
+      it 'indifferently finds values' do
+        h = subject.build(:foo => 'bar', 'baz' => 'qux')
+        expect(h.fetch_values('foo', :baz)).to eq %w[bar qux]
+      end
+
+      it 'calls the block for a missing key' do
+        h = subject.build(foo: 'bar')
+        expect(h.fetch_values(:foo, :baz) { 'missing' }).to eq %w[bar missing]
+      end
+    end
+
     describe '#fetch' do
       it 'works like normal fetch, but indifferent' do
         h = subject.build(foo: 'bar')

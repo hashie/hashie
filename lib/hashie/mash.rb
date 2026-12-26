@@ -222,6 +222,14 @@ module Hashie
     #   mash.user.name # => 'Ada'
     alias []= custom_writer
 
+    # @example Store a symbol key like an assignment does
+    #   mash = Hashie::Mash.new
+    #   mash.store(:user, { name: 'Ada' })
+    #   mash.user.name # => 'Ada'
+    def store(key, value)
+      self[key] = value
+    end
+
     # This is the bang method reader, it will return a new Mash
     # if there isn't a value already assigned to the key requested.
     #
@@ -273,6 +281,12 @@ module Hashie
       super(*keys.map { |key| convert_key(key) })
     end
 
+    # @example Fetch multiple keys using either key form
+    #   Hashie::Mash.new(name: 'Ada', age: 36).fetch_values(:name, 'age') # => ['Ada', 36]
+    def fetch_values(*keys, &blk)
+      super(*keys.map { |key| convert_key(key) }, &blk)
+    end
+
     # Returns a new instance of the class it was called on, using its keys as
     # values, and its values as keys. The new values and keys will always be
     # strings.
@@ -304,7 +318,16 @@ module Hashie
     #   selected.name # => 'Ada'
     #   selected.key?(:age) # => false
     def select(&blk)
+      return to_enum(:select) { size } unless blk
+
       self.class.new(super)
+    end
+
+    # @example Filter entries like select does
+    #   filtered = Hashie::Mash.new(name: 'Ada', age: 36).filter { |key, _value| key == 'name' }
+    #   filtered.name # => 'Ada'
+    def filter(&blk)
+      select(&blk)
     end
 
     # @example Make a shallow copy using the original Hash duplication
