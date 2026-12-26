@@ -231,11 +231,31 @@ module Hashie
     #   end
     #   dash = klass.new(name: 'Ada', active: false)
     #   dash.replace(name: 'Grace').to_h # => { name: 'Grace', active: true }
+    #
+    # @example Raise for a missing required property and keep the old values
+    #   klass = Class.new(Hashie::Dash) do
+    #     property :name, required: true
+    #     property :age
+    #   end
+    #   dash = klass.new(name: 'Ada')
+    #   error = begin
+    #     dash.replace(age: 36)
+    #   rescue ArgumentError => e
+    #     e
+    #   end
+    #   error.message.start_with?('the property `name` is required') # => true
+    #   dash.to_h # => { name: 'Ada', age: nil }
     def replace(other_hash)
+      previous = {}.replace(self)
       other_hash = self.class.defaults.merge(other_hash)
       (keys - other_hash.keys).each { |key| delete(key) }
       other_hash.each { |key, value| self[key] = value }
+      _assert_required_attributes_set!
       self
+    rescue StandardError
+      # A failed replace leaves the Dash as it was.
+      super(previous) unless frozen?
+      raise
     end
 
     # @example Include declared but unset properties in a plain hash

@@ -116,6 +116,9 @@ module Hashie
         #   record.replace(count: '3')
         #   record # => { count: 3 }
         def replace(other_hash)
+          # A Dash restores its defaults and checks its required properties in replace.
+          return super if is_a?(Hashie::Dash)
+
           (keys - other_hash.keys).each { |key| delete(key) }
           other_hash.each { |key, value| self[key] = value }
           self

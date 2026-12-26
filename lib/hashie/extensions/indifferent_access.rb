@@ -207,6 +207,9 @@ module Hashie
       #   hash.indifferent_replace(name: 'Ada')
       #   hash # => { 'name' => 'Ada' }
       def indifferent_replace(other_hash)
+        # A Dash restores its defaults and checks its required properties in replace.
+        return regular_replace(other_hash) if is_a?(Hashie::Dash)
+
         (keys - other_hash.keys).each { |key| delete(key) }
         other_hash.each { |key, value| self[key] = value }
         self
