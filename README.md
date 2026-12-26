@@ -1447,6 +1447,8 @@ dash.update_attributes!(description: nil)
 dash.description  #=> 'none'
 ```
 
+`Dash#replace` evaluates Proc defaults for omitted properties. A one-argument Proc receives the Dash with the replacement values. An explicit `nil` is kept when the property allows it.
+
 Dash and Trash do not replace existing public, protected, or private methods with property accessors. Conflicting names remain available through brackets, including required-property validation and translations:
 
 ```ruby
