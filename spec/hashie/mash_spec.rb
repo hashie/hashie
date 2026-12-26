@@ -1469,6 +1469,128 @@ describe Hashie::Mash do
     end
   end
 
+  describe '#transform_keys with a hash' do
+    subject(:mash) { described_class.new(a: 1, b: 2) }
+
+    it 'renames keys given as symbols or strings' do
+      expect(mash.transform_keys(a: :c, 'b' => 'd')).to eq('c' => 1, 'd' => 2)
+    end
+
+    it 'returns a Hashie::Mash' do
+      expect(mash.transform_keys(a: :c)).to be_a(described_class)
+    end
+
+    it 'calls the block for the other keys' do
+      expect(mash.transform_keys({ a: :c }, &:upcase)).to eq('c' => 1, 'B' => 2)
+    end
+  end
+
+  describe '#transform_keys!' do
+    subject(:mash) { described_class.new(a: 1, b: 2) }
+
+    it 'converts the new keys' do
+      expect(mash.transform_keys! { |key| key.succ.to_sym }).to be(mash)
+      expect(mash.keys).to eq(%w[b c])
+      expect(mash.b).to eq(1)
+      expect(mash[:c]).to eq(2)
+    end
+
+    it 'renames keys given as symbols or strings' do
+      mash.transform_keys!(a: :c, 'b' => 'd')
+      expect(mash.to_hash).to eq('c' => 1, 'd' => 2)
+    end
+
+    it 'calls the block for keys that are not in the hash' do
+      mash.transform_keys!({ a: :c }, &:upcase)
+      expect(mash.to_hash).to eq('c' => 1, 'B' => 2)
+    end
+
+    it 'returns an enumerator without a block or a hash' do
+      mash.transform_keys!.with_index { |key, index| :"#{key}#{index}" }
+      expect(mash.to_hash).to eq('a0' => 1, 'b1' => 2)
+    end
+
+    it 'keeps the default' do
+      mash.default = 'none'
+      expect(mash.transform_keys!(&:to_sym).missing).to eq('none')
+    end
+
+    it 'keeps symbol keys with KeepOriginalKeys' do
+      klass = Class.new(described_class) { include Hashie::Extensions::Mash::KeepOriginalKeys }
+      expect(klass.new('a' => 1).transform_keys!(&:to_sym).to_hash).to eq(a: 1)
+    end
+
+    it 'changes nothing when SafeAssignment rejects a key' do
+      klass = Class.new(described_class) { include Hashie::Extensions::Mash::SafeAssignment }
+      safe_mash = klass.new(a: 1, b: 2)
+      expect { safe_mash.transform_keys!(b: :zip) }.to raise_error(ArgumentError)
+      expect(safe_mash.to_hash).to eq('a' => 1, 'b' => 2)
+    end
+
+    it 'leaves the values alone' do
+      klass = Class.new(described_class) do
+        def custom_writer(key, value, *args)
+          super(key, value.is_a?(Integer) ? value + 1 : value, *args)
+        end
+      end
+      nested = klass.new(b: 1)
+      list = [nested]
+      counting = klass.new
+      counting.regular_writer('a', 1)
+      counting.regular_writer('nested', nested)
+      counting.regular_writer('list', list)
+
+      counting.transform_keys!(&:upcase)
+      expect(counting.to_a).to eq([['A', 1], ['NESTED', nested], ['LIST', list]])
+      expect(counting.NESTED).to be(nested)
+      expect(counting.LIST).to be(list)
+    end
+
+    it 'does not bring back a key that a subclass adds' do
+      klass = Class.new(described_class) do
+        def initialize(*)
+          super
+          self.id ||= 1
+        end
+      end
+      sub_mash = klass.new(name: 'Ada')
+      sub_mash.delete(:id)
+
+      expect(sub_mash.transform_keys!(&:upcase).keys).to eq(['NAME'])
+    end
+
+    it 'swaps two keys' do
+      expect(mash.transform_keys!(a: :b, b: :a)).to eq('b' => 1, 'a' => 2)
+    end
+
+    it 'changes nothing when the block raises' do
+      expect { mash.transform_keys! { |key| key == 'b' ? raise('stop') : key.upcase } }.to raise_error('stop')
+      expect(mash).to eq('a' => 1, 'b' => 2)
+    end
+  end
+
+  describe '#transform_values!' do
+    subject(:mash) { described_class.new(a: 1) }
+
+    it 'converts hashes to Mashes' do
+      expect(mash.transform_values! { |value| { id: value } }).to be(mash)
+      expect(mash.a.id).to eq(1)
+    end
+
+    it 'returns an enumerator without a block' do
+      mash.transform_values!.with_index { |value, index| { total: value + index } }
+      expect(mash.a.total).to eq(1)
+    end
+
+    it 'keeps a nested Mash that the block returns unchanged' do
+      nested = described_class.new(b: 1)
+      mash.regular_writer('nested', nested)
+
+      mash.transform_values! { |value| value }
+      expect(mash.nested).to be(nested)
+    end
+  end
+
   context 'merging multiple hashes' do
     subject(:mash) { described_class.new(model: 'Honda') }
 
