@@ -35,6 +35,12 @@ module Hashie
           expect(instance.deep_fetch(:library, :books, '1', :title)).to eq('Moby Dick')
         end
 
+        it 'reads a string index with a leading zero as decimal' do
+          users = subject.new.update(users: (0..10).to_a)
+          expect(users.deep_fetch(:users, '010')).to eq(10)
+          expect(users.deep_fetch(:users, '08')).to eq(8)
+        end
+
         it 'returns the block value for a symbol key into a nested array' do
           value = instance.deep_fetch(:library, :books, :title) { 'block value' }
           expect(value).to eq('block value')

@@ -27,6 +27,7 @@ Any violations of this scheme are considered to be bugs.
 
 ### Fixed
 
+* [#687](https://github.com/hashie/hashie/pull/687): Fixed `Hashie::Array#dig` and `DeepFetch#deep_fetch` reading string indexes with a leading zero as octal, so `'010'` returned the element at index 8 and `'08'` failed instead of reading index 8 - [@Dani-Google](https://github.com/Dani-Google).
 * [#685](https://github.com/hashie/hashie/pull/685): Fixed release preparation specs failing after the 6.1.0 release, which moved the Unreleased link under the release heading - [@dblock](https://github.com/dblock).
 * [#688](https://github.com/hashie/hashie/pull/688): Fixed `Mash` raising `SystemStackError` on a hash or array that contains itself, such as a YAML alias that refers to itself. It now raises `ArgumentError` - [@Zykis1024](https://github.com/Zykis1024) and [@dblock](https://github.com/dblock).
 * [#689](https://github.com/hashie/hashie/pull/689): Fixed `DeepLocate` and `DeepFind` raising `SystemStackError` on a hash or array that contains itself. They now raise `ArgumentError` - [@Zykis1024](https://github.com/Zykis1024) and [@dblock](https://github.com/dblock).
