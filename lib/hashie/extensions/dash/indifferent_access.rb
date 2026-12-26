@@ -23,37 +23,48 @@ module Hashie
           base.send :include, Hashie::Extensions::IndifferentAccess
         end
 
-        # @example Add Dash-specific class methods when needed
+        # @example Add Dash-specific class and instance methods when needed
         #   klass = Class.new(Hashie::Dash) { property :name }
         #   Hashie::Extensions::Dash::IndifferentAccess.maybe_extend(klass)
         #   klass.property?('name') # => true
+        #   klass.include?(Hashie::Extensions::Dash::IndifferentAccess::InstanceMethods) # => true
         #   klass.singleton_class.included_modules.include?(Hashie::Extensions::Dash::IndifferentAccess::ClassMethods) # => true
         def self.maybe_extend(base)
-          return unless _requires_class_methods?(base)
+          return unless _requires_extension?(base)
 
           base.extend(ClassMethods)
+          base.send(:include, InstanceMethods)
         end
 
-        def self._requires_class_methods?(klass)
+        def self._requires_extension?(klass)
           klass <= Hashie::Dash &&
             !klass.singleton_class.included_modules.include?(ClassMethods)
         end
-        private_class_method :_requires_class_methods?
+        private_class_method :_requires_extension?
 
-        # @example Include defaults under string keys in the returned hash
+        # Instance methods for a Dash with indifferent access. A Dash that
+        # includes only Hashie::Extensions::IndifferentAccess gets them too.
+        #
+        # @example
         #   klass = Class.new(Hashie::Dash) do
-        #     include Hashie::Extensions::Dash::IndifferentAccess
-        #     property :name, default: 'Ada'
-        #     property :age
+        #     include Hashie::Extensions::IndifferentAccess
+        #     property :name
         #   end
-        #   klass.new(age: 37).to_h # => {'name' => 'Ada', 'age' => 37}
-        def to_h
-          defaults = self.class.properties.to_h do |prop|
-            [Hashie::Extensions::IndifferentAccess.convert_key(prop), self.class.defaults[prop]]
+        #   klass.include?(Hashie::Extensions::Dash::IndifferentAccess::InstanceMethods) # => true
+        module InstanceMethods
+          # @example Include defaults under string keys in the returned hash
+          #   klass = Class.new(Hashie::Dash) do
+          #     include Hashie::Extensions::Dash::IndifferentAccess
+          #     property :name, default: 'Ada'
+          #     property :age
+          #   end
+          #   klass.new(age: 37).to_h # => {'name' => 'Ada', 'age' => 37}
+          def to_h
+            super.to_h { |key, value| [Hashie::Extensions::IndifferentAccess.convert_key(key), value] }
           end
-
-          defaults.merge(self)
         end
+        include InstanceMethods
+
         # @example
         #   klass = Class.new(Hashie::Dash) do
         #     include Hashie::Extensions::Dash::IndifferentAccess

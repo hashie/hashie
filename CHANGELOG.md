@@ -33,6 +33,7 @@ Any violations of this scheme are considered to be bugs.
 * [#690](https://github.com/hashie/hashie/pull/690): Fixed `Mash::SafeAssignment` checking the key given to `[]=` and method writers before `Mash::TransformKeys` changed it, which let a transformed key shadow a method. It now checks the stored key, as `Mash.new` already did - [@Zykis1024](https://github.com/Zykis1024) and [@dblock](https://github.com/dblock).
 * [#693](https://github.com/hashie/hashie/pull/693): Fixed `Mash#store` and `Mash#fetch_values` not converting their keys, `Mash#filter` returning a `Hash` instead of a `Mash`, `Mash#select` raising `NoMethodError` without a block, and `IndifferentAccess#fetch_values` not finding symbol keys - [@vikashagarwal](https://github.com/vikashagarwal).
 * [#697](https://github.com/hashie/hashie/pull/697): Fixed a `Dash` with `IndifferentAccess` accepting `nil` for a required property after initialization - [@dblock](https://github.com/dblock).
+* [#699](https://github.com/hashie/hashie/pull/699): Fixed `to_h` returning each property under both a Symbol and a String key on a `Dash` that includes `IndifferentAccess` - [@dblock](https://github.com/dblock).
 * Your contribution here.
 
 ### Security
