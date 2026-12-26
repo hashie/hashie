@@ -16,6 +16,7 @@ Any violations of this scheme are considered to be bugs.
 ### Changed
 
 * [#703](https://github.com/hashie/hashie/pull/703): Ask contributors to put the pull request number in their changelog entry in the first commit - [@dblock](https://github.com/dblock).
+* [#709](https://github.com/hashie/hashie/pull/709): Updated Duel's reusable workflows to v0.5.0, to match the gem - [@dblock](https://github.com/dblock).
 * Your contribution here.
 
 ### Deprecated
