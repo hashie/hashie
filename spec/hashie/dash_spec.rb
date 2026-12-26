@@ -552,6 +552,12 @@ describe DashTest do
       expect(subject.replace(first_name: 'Abel', email: 'bar').object_id).to eq subject.object_id
     end
 
+    it 'allows a no-op replacement of a frozen empty Dash' do
+      dash = Hashie::Dash.new.freeze
+
+      expect(dash.replace({})).to equal(dash)
+    end
+
     it 'sets all specified keys to their corresponding values' do
       expect(subject.first_name).to eq 'Cain'
     end
@@ -568,6 +574,158 @@ describe DashTest do
       it 'sets all specified keys to their corresponding values' do
         expect(subject[:count]).to eq 3
       end
+    end
+  end
+
+  describe '#replace with Proc defaults' do
+    let(:record_class) do
+      Class.new(Hashie::Dash) do
+        property :name, default: 'none'
+        property :tags, default: -> { [] }
+        property :label, default: ->(dash) { dash[:name].upcase }, required: true
+      end
+    end
+
+    it 'calls zero- and one-argument defaults using the replacement values' do
+      dash = record_class.new(name: 'before')
+      original_tags = dash[:tags]
+
+      expect(dash.replace(name: 'after')).to equal(dash)
+      expect(dash.to_h).to eq(name: 'after', tags: [], label: 'AFTER')
+      expect(dash[:tags]).not_to equal(original_tags)
+    end
+
+    it 'preserves the set of instance variables' do
+      dash = record_class.new
+
+      expect { dash.replace(name: 'after') }.not_to change(dash, :instance_variables)
+    end
+
+    it 'keeps values explicitly supplied for defaulted properties' do
+      dash = record_class.new
+      supplied = ['custom']
+
+      dash.replace(label: 'explicit', tags: supplied)
+      expect(dash[:label]).to eq('explicit')
+      expect(dash[:tags]).to equal(supplied)
+
+      dash.replace(label: 'explicit', tags: nil)
+      expect(dash.key?(:tags)).to be(true)
+      expect(dash[:tags]).to be_nil
+
+      supplied_proc = -> { 'provided' }
+      dash.replace(label: 'explicit', tags: supplied_proc)
+      expect(dash.to_h[:tags]).to equal(supplied_proc)
+    end
+
+    it 'keeps nil visible to a default that reads the replacement values' do
+      klass = Class.new(Hashie::Dash) do
+        property :source
+        property :derived, default: ->(dash) { dash[:source] }
+      end
+      dash = klass.new(source: 'original')
+      dash.default = 'unset'
+
+      expect(dash.replace(source: nil).to_h).to eq(source: nil, derived: nil)
+    end
+
+    it 'checks a nil value against the resolved Proc default' do
+      klass = Class.new(Hashie::Dash) do
+        property :name
+        property :active, default: ->(dash) { dash[:name] == 'required' }
+        property :value, required: -> { active.nil? || active }
+      end
+      dash = klass.new(name: 'required', value: 'original')
+
+      expect(dash.replace(name: 'optional', value: nil).to_h).to eq(name: 'optional', active: false, value: nil)
+      expect { dash.replace(name: 'required', value: nil) }.to raise_error(ArgumentError, /the property `value`/)
+      expect(dash.to_h).to eq(name: 'optional', active: false, value: nil)
+    end
+
+    it 'restores the original values when a replacement default raises' do
+      klass = Class.new(Hashie::Dash) do
+        property :value
+        property :derived, default: -> { raise TypeError, 'default lookup failed' }
+      end
+      dash = klass.new(value: 'before', derived: 'provided')
+
+      expect { dash.replace(value: 'after') }.to raise_error(TypeError, 'default lookup failed')
+      expect(dash.to_h).to eq(value: 'before', derived: 'provided')
+      expect(dash.instance_variables).to be_empty
+    end
+
+    it 'restores deferred requirement checks after a nested replacement' do
+      klass = Class.new(Hashie::Dash) do
+        factory = lambda do |dash|
+          dash.replace(derived: nil, value: 'nested')
+          dash[:value] = nil
+          'resolved'
+        end
+        property :derived, default: factory
+        property :value, required: -> { derived.nil? }
+      end
+      dash = klass.new(derived: 'original')
+
+      expect(dash.replace({}).to_h).to eq(derived: 'resolved', value: nil)
+      expect(dash.instance_variables).to be_empty
+    end
+
+    it 'raises for a frozen Dash with Proc defaults' do
+      dash = record_class.new(name: 'before').freeze
+
+      expect { dash.replace(name: 'after') }.to raise_error(FrozenError)
+      expect(dash.to_h).to eq(name: 'before', tags: [], label: 'BEFORE')
+      expect(dash.instance_variables).to be_empty
+    end
+
+    it 'respects supplied string keys with indifferent access' do
+      klass = Class.new(record_class) { include Hashie::Extensions::IndifferentAccess }
+      dash = klass.new(name: 'before')
+
+      dash.replace('name' => 'after', 'tags' => nil)
+      expect(dash[:label]).to eq('AFTER')
+      expect(dash.key?('tags')).to be(true)
+      expect(dash['tags']).to be_nil
+    end
+  end
+
+  describe '#replace with conditional requirements' do
+    let(:record_class) do
+      Class.new(Hashie::Dash) do
+        property :name
+        property :value, required: -> { name == 'required' }
+      end
+    end
+
+    shared_examples 'validation of the replacement values' do
+      it 'allows nil when the replacement makes the property optional' do
+        dash = record_class.new(name: 'required', value: 1)
+
+        dash.replace(value: nil, name: 'optional')
+
+        expect(dash[:name]).to eq('optional')
+        expect(dash[:value]).to be_nil
+      end
+
+      it 'rolls back when the replacement makes the nil property required' do
+        dash = record_class.new(name: 'optional', value: 1)
+
+        expect { dash.replace(value: nil, name: 'required') }.to raise_error(ArgumentError, /the property `value`/)
+        expect(dash[:name]).to eq('optional')
+        expect(dash[:value]).to eq(1)
+      end
+    end
+
+    context 'without a Proc default' do
+      it_behaves_like 'validation of the replacement values'
+    end
+
+    context 'with an unrelated Proc default' do
+      let(:record_class) do
+        Class.new(super()) { property :tags, default: -> { [] } }
+      end
+
+      it_behaves_like 'validation of the replacement values'
     end
   end
 
