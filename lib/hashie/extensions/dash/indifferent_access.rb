@@ -92,6 +92,22 @@ module Hashie
             end
           end
 
+          # Check to see if the specified property is
+          # required. Accepts a string or a symbol.
+          #
+          # @example
+          #   klass = Class.new(Hashie::Dash) do
+          #     include Hashie::Extensions::Dash::IndifferentAccess
+          #     property :name, required: true
+          #     property :age
+          #   end
+          #   klass.required?('name') # => true
+          #   klass.required?(:name) # => true
+          #   klass.required?('age') # => false
+          def required?(name)
+            super || required_properties.any? { |key, _| key.to_s == name.to_s }
+          end
+
           # @example Look up a translation with a string or symbol
           #   klass = Class.new(Hashie::Dash) do
           #     include Hashie::Extensions::Dash::PropertyTranslation

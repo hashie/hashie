@@ -332,7 +332,7 @@ module Hashie
     end
 
     def _fail_property_required_error!(property)
-      message = self.class.required_properties[property][:message]
+      message = _required_options(property)[:message]
       raise ArgumentError,
             "the property `#{property}` " + message
     end
@@ -345,12 +345,18 @@ module Hashie
     def _required?(property)
       return false unless self.class.required?(property)
 
-      condition = self.class.required_properties[property][:condition]
+      condition = _required_options(property)[:condition]
       case condition
       when Proc   then !!instance_exec(&condition)
       when Symbol then !!(self.class.property?(condition) ? self[condition] : send(condition))
       else             !!condition
       end
+    end
+
+    # IndifferentAccess passes a String for a property declared with a Symbol.
+    def _required_options(property)
+      required = self.class.required_properties
+      required.fetch(property) { required.find { |key, _| key.to_s == property.to_s }.last }
     end
 
     def _deep_transform_keys_in_object(object, &block)
