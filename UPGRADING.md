@@ -1,6 +1,27 @@
 Upgrading Hashie
 ================
 
+### Upgrading to 6.1.1
+
+#### Dash#replace checks required properties
+
+`Hashie::Dash#replace` now raises `ArgumentError` when the result lacks a required property. Before, it removed the property without an error. A required property that has a default is restored, so it is not missing. When `replace` raises, the `Dash` keeps the values it had.
+
+```ruby
+class Person < Hashie::Dash
+  property :name, required: true
+  property :email
+end
+
+person = Person.new(name: 'Ada')
+person.replace(email: 'ada@example.org') # => ArgumentError: the property `name` is required for `Person`
+person.replace(name: 'Ada', email: 'ada@example.org')
+```
+
+Pass every required property to `replace`. The same applies to a `Dash` that includes `IndifferentAccess` or `Coercion`. With either extension, `replace` now also restores defaults, as a plain `Dash` does.
+
+See [#705](https://github.com/hashie/hashie/pull/705) for more information.
+
 ### Upgrading to 6.1.0
 
 #### Mash#prefix_method? is deprecated

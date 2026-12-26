@@ -140,11 +140,13 @@ module Hashie
       #   hash.indifferent_update(user: { name: 'Ada' })
       #   hash['user']['name'] # => 'Ada'
       def indifferent_update(other_hash)
-        return regular_update(other_hash) if _hash_with_indifference?(other_hash)
+        # A Dash checks each write in []=, which Hash#update does not call.
+        return regular_update(other_hash) if _hash_with_indifference?(other_hash) && !is_a?(Hashie::Dash)
 
         other_hash.each_pair do |k, v|
           self[k] = v
         end
+        self
       end
 
       # @example Store a symbol key as a string
@@ -205,6 +207,9 @@ module Hashie
       #   hash.indifferent_replace(name: 'Ada')
       #   hash # => { 'name' => 'Ada' }
       def indifferent_replace(other_hash)
+        # A Dash restores its defaults and checks its required properties in replace.
+        return regular_replace(other_hash) if is_a?(Hashie::Dash)
+
         (keys - other_hash.keys).each { |key| delete(key) }
         other_hash.each { |key, value| self[key] = value }
         self

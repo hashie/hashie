@@ -549,7 +549,7 @@ describe DashTest do
     before { subject.replace(first_name: 'Cain') }
 
     it 'return self' do
-      expect(subject.replace(email: 'bar').object_id).to eq subject.object_id
+      expect(subject.replace(first_name: 'Abel', email: 'bar').object_id).to eq subject.object_id
     end
 
     it 'sets all specified keys to their corresponding values' do
@@ -563,11 +563,278 @@ describe DashTest do
     end
 
     context 'when replacing keys with default values' do
-      before { subject.replace(count: 3) }
+      before { subject.replace(first_name: 'Cain', count: 3) }
 
       it 'sets all specified keys to their corresponding values' do
         expect(subject[:count]).to eq 3
       end
+    end
+  end
+
+  describe '#replace with required properties' do
+    subject { dash_class.new(name: 'Ada', email: 'ada@example.org', age: 36) }
+
+    let(:dash_class) do
+      Class.new(Hashie::Dash) do
+        def self.name
+          'Person'
+        end
+
+        property :name, required: true
+        property :email
+        property :age
+        property :role, required: true, default: 'user'
+        property :phone, required: -> { email.nil? }, message: 'is required without an email'
+        property :guardian, required: :minor?
+        property :city, required: :country
+        property :country
+
+        def minor?
+          !age.nil? && age < 18
+        end
+      end
+    end
+
+    let(:unchanged) do
+      {
+        name: 'Ada', email: 'ada@example.org', age: 36, role: 'user',
+        phone: nil, guardian: nil, city: nil, country: nil
+      }
+    end
+
+    it 'raises when a required property is missing' do
+      expect { subject.replace(email: 'grace@example.org') }.to raise_error(
+        ArgumentError, 'the property `name` is required for `Person`'
+      )
+    end
+
+    it 'raises when a required property is nil' do
+      expect { subject.replace(name: nil, email: 'grace@example.org') }.to raise_error(
+        ArgumentError, 'the property `name` is required for `Person`'
+      )
+    end
+
+    it 'raises for an empty hash' do
+      expect { subject.replace({}) }.to raise_error(ArgumentError, 'the property `name` is required for `Person`')
+    end
+
+    it 'leaves the Dash unchanged when a required property is missing' do
+      expect { subject.replace(email: 'grace@example.org', age: 37) }.to raise_error(ArgumentError)
+      expect(subject.to_h).to eq(unchanged)
+      expect(subject.keys).to eq(%i[name email age role])
+    end
+
+    it 'leaves the Dash unchanged when a required property is nil' do
+      expect { subject.replace(email: 'grace@example.org', name: nil) }.to raise_error(ArgumentError)
+      expect(subject.to_h).to eq(unchanged)
+    end
+
+    it 'leaves the Dash unchanged when a property is not declared' do
+      expect { subject.replace(name: 'Grace', nickname: 'Amazing') }.to raise_error(
+        NoMethodError, 'the property `nickname` is not defined for `Person`'
+      )
+      expect(subject.to_h).to eq(unchanged)
+    end
+
+    it 'replaces the values when the required properties are given' do
+      expect(subject.replace(name: 'Grace', email: 'grace@example.org')).to equal(subject)
+      expect(subject.to_h).to eq(unchanged.merge(name: 'Grace', email: 'grace@example.org', age: nil))
+      expect(subject.keys).to eq(%i[name email role])
+    end
+
+    it 'restores the default of a required property' do
+      subject.role = 'admin'
+      subject.replace(name: 'Grace', email: 'grace@example.org')
+      expect(subject.role).to eq('user')
+    end
+
+    it 'raises when a required property with a default is set to nil' do
+      expect { subject.replace(name: 'Grace', email: 'grace@example.org', role: nil) }.to raise_error(
+        ArgumentError, 'the property `role` is required for `Person`'
+      )
+      expect(subject.to_h).to eq(unchanged)
+    end
+
+    it 'raises with the custom message when a Proc makes a property required' do
+      expect { subject.replace(name: 'Grace') }.to raise_error(
+        ArgumentError, 'the property `phone` is required without an email'
+      )
+      expect(subject.to_h).to eq(unchanged)
+    end
+
+    it 'accepts the property a Proc requires' do
+      subject.replace(name: 'Grace', phone: '555-0100')
+      expect(subject.to_h).to eq(unchanged.merge(name: 'Grace', email: nil, age: nil, phone: '555-0100'))
+    end
+
+    it 'checks a Proc against the new values' do
+      subject.replace(name: 'Grace', phone: '555-0100')
+      expect { subject.replace(name: 'Grace', email: 'grace@example.org') }.not_to raise_error
+      expect(subject.phone).to be_nil
+    end
+
+    it 'raises when a method makes a property required' do
+      expect { subject.replace(name: 'Grace', email: 'grace@example.org', age: 12) }.to raise_error(
+        ArgumentError, 'the property `guardian` is required for `Person`'
+      )
+      expect(subject.to_h).to eq(unchanged)
+    end
+
+    it 'accepts the property a method requires' do
+      subject.replace(name: 'Grace', email: 'grace@example.org', age: 12, guardian: 'Ada')
+      expect(subject.guardian).to eq('Ada')
+    end
+
+    it 'raises when another property makes a property required' do
+      expect { subject.replace(name: 'Grace', email: 'grace@example.org', country: 'UK') }.to raise_error(
+        ArgumentError, 'the property `city` is required for `Person`'
+      )
+      expect(subject.to_h).to eq(unchanged)
+    end
+
+    it 'accepts the property another property requires' do
+      subject.replace(name: 'Grace', email: 'grace@example.org', country: 'UK', city: 'London')
+      expect(subject.city).to eq('London')
+    end
+
+    it 'accepts its own values' do
+      subject.replace(subject)
+      expect(subject.to_h).to eq(unchanged)
+    end
+
+    it 'raises for a subclass' do
+      subclass = Class.new(dash_class) { property :team, required: true }
+      dash = subclass.new(name: 'Ada', email: 'ada@example.org', team: 'core')
+      expect { dash.replace(name: 'Grace', email: 'grace@example.org') }.to raise_error(
+        ArgumentError, /the property `team` is required/
+      )
+      expect(dash.team).to eq('core')
+    end
+
+    it 'raises for a frozen Dash' do
+      subject.freeze
+      expect { subject.replace(name: 'Grace', email: 'grace@example.org') }.to raise_error(FrozenError)
+      expect(subject.name).to eq('Ada')
+    end
+
+    it 'raises for a Trash that is given no translated required property' do
+      trash_class = Class.new(Hashie::Trash) do
+        property :first_name, from: :firstName, required: true
+        property :email
+      end
+      trash = trash_class.new(firstName: 'Ada')
+      expect { trash.replace(email: 'ada@example.org') }.to raise_error(
+        ArgumentError, /the property `first_name` is required/
+      )
+      expect(trash.to_h).to eq(first_name: 'Ada', email: nil)
+      expect(trash.replace(firstName: 'Grace').to_h).to eq(first_name: 'Grace', email: nil)
+    end
+
+    it 'raises for a frozen Dash before it checks the argument' do
+      subject.freeze
+      expect { subject.replace(email: 'grace@example.org') }.to raise_error(FrozenError)
+      expect(subject.to_h).to eq(unchanged)
+    end
+
+    it 'raises for an argument that is not a hash' do
+      expect { subject.replace(1) }.to raise_error(TypeError)
+      expect(subject.to_h).to eq(unchanged)
+    end
+
+    it 'keeps the default of the hash' do
+      subject.default = 'none'
+      subject.replace(name: 'Grace', email: 'grace@example.org')
+      expect(subject.default).to eq('none')
+    end
+
+    it 'writes through []= of a subclass' do
+      subclass = Class.new(dash_class) do
+        attr_reader :written
+
+        def []=(property, value)
+          (@written ||= []) << property
+          super
+        end
+      end
+      dash = subclass.new(name: 'Ada', email: 'ada@example.org')
+      dash.written.clear
+      dash.replace(name: 'Grace', email: 'grace@example.org')
+      expect(dash.written).to eq(%i[role name email])
+    end
+
+    {
+      'Hashie::Extensions::Coercion' => Hashie::Extensions::Coercion,
+      'Hashie::Extensions::Dash::Coercion' => Hashie::Extensions::Dash::Coercion
+    }.each do |name, extension|
+      context "with #{name}" do
+        orders = {
+          'alone' => [extension],
+          'before IndifferentAccess' => [extension, Hashie::Extensions::IndifferentAccess],
+          'after IndifferentAccess' => [Hashie::Extensions::IndifferentAccess, extension]
+        }
+
+        orders.each do |order, modules|
+          context order do
+            let(:coercing_class) do
+              Class.new(Hashie::Dash) do
+                modules.each { |mod| include mod }
+
+                property :name, required: true
+                property :age
+                property :role, default: 'user'
+
+                coerce_key :age, Integer
+              end
+            end
+
+            it 'raises when a required property is missing' do
+              dash = coercing_class.new(name: 'Ada', age: 36)
+              expect { dash.replace(age: '37') }.to raise_error(ArgumentError, /the property `name` is required/)
+              expect(dash[:name]).to eq('Ada')
+              expect(dash[:age]).to eq(36)
+            end
+
+            it 'coerces the values and restores the defaults' do
+              dash = coercing_class.new(name: 'Ada', role: 'admin')
+              dash.replace(name: 'Grace', age: '37')
+              expect(dash[:name]).to eq('Grace')
+              expect(dash[:age]).to eq(37)
+              expect(dash[:role]).to eq('user')
+            end
+          end
+        end
+      end
+    end
+
+    context 'with Hashie::Extensions::Dash::Lazy' do
+      let(:lazy_class) do
+        Class.new(Hashie::Dash) do
+          include Hashie::Extensions::Dash::Lazy
+
+          property :name, required: true
+          property :email
+        end
+      end
+
+      it 'raises when a required property is missing and there is no loader' do
+        dash = lazy_class.new(name: 'Ada')
+        expect { dash.replace(email: 'ada@example.org') }.to raise_error(
+          ArgumentError, /the property `name` is required/
+        )
+        expect(dash.to_h).to eq(name: 'Ada', email: nil)
+      end
+
+      it 'leaves a missing required property to the loader' do
+        dash = lazy_class.new { |key| "lazy #{key}" }
+        dash.replace(email: 'ada@example.org')
+        expect(dash.keys).to eq(%i[email])
+        expect(dash.name).to eq('lazy name')
+      end
+    end
+
+    it 'does not require anything of a Dash without required properties' do
+      dash = DashNoRequiredTest.new(first_name: 'Ada', count: 3)
+      expect(dash.replace(email: 'ada@example.org').to_h).to eq(first_name: nil, email: 'ada@example.org', count: 0)
     end
   end
 

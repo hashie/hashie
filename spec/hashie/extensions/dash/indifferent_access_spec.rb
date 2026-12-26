@@ -265,6 +265,291 @@ describe Hashie::Extensions::Dash::IndifferentAccess do
     end
   end
 
+  context 'updated with a hash that has indifferent access' do
+    extensions = {
+      'Hashie::Extensions::IndifferentAccess' => Hashie::Extensions::IndifferentAccess,
+      'Hashie::Extensions::Dash::IndifferentAccess' => described_class
+    }
+
+    def indifferent(hash)
+      Hashie::Extensions::IndifferentAccess.inject(hash)
+    end
+
+    extensions.each do |name, extension|
+      context "with #{name}" do
+        subject { dash_class.new(name: 'Ada', age: 36) }
+
+        let(:dash_class) do
+          Class.new(Hashie::Dash) do
+            include extension
+            include Hashie::Extensions::Coercion
+
+            def self.name
+              'Person'
+            end
+
+            property :name, required: true
+            property :age
+            property :email, required: -> { age.nil? }, message: 'is required without an age'
+
+            coerce_key :age, Integer
+          end
+        end
+
+        %i[update merge!].each do |method|
+          describe "##{method}" do
+            it 'sets the values' do
+              subject.public_send(method, indifferent(name: 'Grace', age: 37))
+              expect(subject.to_h).to eq('name' => 'Grace', 'age' => 37, 'email' => nil)
+            end
+
+            it 'raises for a required property set to nil' do
+              expect { subject.public_send(method, indifferent(name: nil)) }.to raise_error(
+                ArgumentError, 'the property `name` is required for `Person`'
+              )
+              expect(subject.name).to eq('Ada')
+            end
+
+            it 'raises for a required property set to nil with a string key' do
+              expect { subject.public_send(method, indifferent('name' => nil)) }.to raise_error(
+                ArgumentError, 'the property `name` is required for `Person`'
+              )
+            end
+
+            it 'raises when a condition makes a property required' do
+              subject.email = 'ada@example.org'
+              subject.age = nil
+              expect { subject.public_send(method, indifferent(email: nil)) }.to raise_error(
+                ArgumentError, 'the property `email` is required without an age'
+              )
+              expect(subject.email).to eq('ada@example.org')
+            end
+
+            it 'accepts nil when the condition is not met' do
+              subject.public_send(method, indifferent(email: nil))
+              expect(subject.email).to be_nil
+            end
+
+            it 'accepts nil for a property that is not required' do
+              subject.public_send(method, indifferent(age: nil))
+              expect(subject.age).to be_nil
+            end
+
+            it 'raises for a property that is not declared' do
+              expect { subject.public_send(method, indifferent(city: 'London')) }.to raise_error(
+                NoMethodError, 'the property `city` is not defined for `Person`'
+              )
+              expect(subject.keys).to eq(%w[name age])
+            end
+
+            it 'coerces the values' do
+              subject.public_send(method, indifferent(age: '37'))
+              expect(subject.age).to eq(37)
+            end
+
+            it 'makes a nested hash indifferent' do
+              subject.public_send(method, indifferent(name: { first: 'Ada' }))
+              expect(subject.name['first']).to eq('Ada')
+            end
+
+            it 'accepts another Dash with indifferent access' do
+              subject.public_send(method, dash_class.new(name: 'Grace', age: '37'))
+              expect(subject.to_h).to eq('name' => 'Grace', 'age' => 37, 'email' => nil)
+            end
+
+            it 'raises the same error as for a plain hash' do
+              expect { subject.public_send(method, name: nil) }.to raise_error(
+                ArgumentError, 'the property `name` is required for `Person`'
+              )
+            end
+          end
+        end
+
+        it 'keeps the pairs set before the one that raises' do
+          expect { subject.update(indifferent(age: 37, name: nil)) }.to raise_error(ArgumentError)
+          expect(subject.to_h).to eq('name' => 'Ada', 'age' => 37, 'email' => nil)
+        end
+
+        it 'checks every argument of merge!' do
+          expect { subject.merge!(indifferent(age: 37), indifferent(name: nil)) }.to raise_error(
+            ArgumentError, 'the property `name` is required for `Person`'
+          )
+          expect(subject.name).to eq('Ada')
+        end
+
+        it 'raises for a lazy Dash' do
+          lazy_class = Class.new(dash_class) { include Hashie::Extensions::Dash::Lazy }
+          dash = lazy_class.new(name: 'Ada', age: 36)
+          expect { dash.update(indifferent(name: nil)) }.to raise_error(
+            ArgumentError, 'the property `name` is required for `Person`'
+          )
+        end
+
+        it 'raises for a required property of a Trash set to nil through its translation' do
+          trash_class = Class.new(Hashie::Trash) do
+            include extension
+
+            property :total, from: :total_pages, required: true
+          end
+          trash = trash_class.new(total: 1)
+          expect { trash.update(indifferent(total_pages: nil)) }.to raise_error(
+            ArgumentError, /the property `total` is required/
+          )
+          expect(trash.to_h).to eq('total' => 1)
+        end
+
+        %i[update merge!].each do |method|
+          it "returns the Dash from #{method} with a hash that has indifferent access" do
+            expect(subject.public_send(method, indifferent(name: 'Grace'))).to equal(subject)
+          end
+
+          it "returns the Dash from #{method} with a plain hash" do
+            expect(subject.public_send(method, name: 'Grace')).to equal(subject)
+          end
+        end
+
+        it 'translates and transforms the keys of a Trash' do
+          trash_class = Class.new(Hashie::Trash) do
+            include extension
+
+            property :total, from: :total_pages
+            property :per_page, transform_with: lambda(&:to_i)
+          end
+          trash = trash_class.new
+          trash.update(indifferent(total_pages: 2, per_page: '10'))
+          expect(trash.to_h).to eq('total' => 2, 'per_page' => 10)
+        end
+      end
+    end
+  end
+
+  describe '#replace' do
+    extensions = {
+      'Hashie::Extensions::IndifferentAccess' => Hashie::Extensions::IndifferentAccess,
+      'Hashie::Extensions::Dash::IndifferentAccess' => described_class
+    }
+
+    extensions.each do |name, extension|
+      context "with #{name}" do
+        subject { dash_class.new(name: 'Ada', email: 'ada@example.org') }
+
+        let(:dash_class) do
+          Class.new(Hashie::Dash) do
+            include extension
+
+            def self.name
+              'Person'
+            end
+
+            property :name, required: true
+            property :email
+            property :role, required: true, default: 'user'
+            property :phone, required: -> { email.nil? }, message: 'is required without an email'
+          end
+        end
+
+        let(:unchanged) { { 'name' => 'Ada', 'email' => 'ada@example.org', 'role' => 'user', 'phone' => nil } }
+
+        [:email, 'email'].each do |key|
+          it "raises when a required property is missing and the #{key.class.name.downcase} key is given" do
+            expect { subject.replace(key => 'grace@example.org') }.to raise_error(
+              ArgumentError, 'the property `name` is required for `Person`'
+            )
+            expect(subject.to_h).to eq(unchanged)
+          end
+        end
+
+        [:name, 'name'].each do |key|
+          it "replaces the values with the #{key.class.name.downcase} key" do
+            expect(subject.replace(key => 'Grace', email: 'grace@example.org')).to equal(subject)
+            expect(subject.to_h).to eq(unchanged.merge('name' => 'Grace', 'email' => 'grace@example.org'))
+          end
+
+          it "raises when the #{key.class.name.downcase} key is nil" do
+            expect { subject.replace(key => nil, email: 'grace@example.org') }.to raise_error(
+              ArgumentError, 'the property `name` is required for `Person`'
+            )
+            expect(subject.to_h).to eq(unchanged)
+          end
+        end
+
+        it 'raises for an empty hash' do
+          expect { subject.replace({}) }.to raise_error(ArgumentError, 'the property `name` is required for `Person`')
+          expect(subject.to_h).to eq(unchanged)
+        end
+
+        it 'restores the default of a required property' do
+          subject.role = 'admin'
+          subject.replace(name: 'Grace', email: 'grace@example.org')
+          expect(subject.role).to eq('user')
+          expect(subject.keys).to all(be_a(String))
+        end
+
+        it 'prefers a given value over the default' do
+          subject.replace('name' => 'Grace', 'email' => 'grace@example.org', 'role' => 'admin')
+          expect(subject.role).to eq('admin')
+        end
+
+        it 'removes a property that is not given' do
+          subject.replace(name: 'Grace', phone: '555-0100')
+          expect(subject.key?(:email)).to be false
+          expect(subject.phone).to eq('555-0100')
+        end
+
+        it 'raises with the custom message when a condition makes a property required' do
+          expect { subject.replace(name: 'Grace') }.to raise_error(
+            ArgumentError, 'the property `phone` is required without an email'
+          )
+          expect(subject.to_h).to eq(unchanged)
+        end
+
+        it 'leaves the Dash unchanged when a property is not declared' do
+          expect { subject.replace(name: 'Grace', nickname: 'Amazing') }.to raise_error(
+            NoMethodError, 'the property `nickname` is not defined for `Person`'
+          )
+          expect(subject.to_h).to eq(unchanged)
+        end
+
+        it 'accepts a hash that has indifferent access' do
+          subject.replace(Hashie::Extensions::IndifferentAccess.inject({ name: 'Grace', email: nil, phone: '555-0100' }))
+          expect(subject.to_h).to eq(unchanged.merge('name' => 'Grace', 'email' => nil, 'phone' => '555-0100'))
+        end
+
+        it 'raises for a hash that has indifferent access and no required property' do
+          other = Hashie::Extensions::IndifferentAccess.inject({ email: 'grace@example.org' })
+          expect { subject.replace(other) }.to raise_error(ArgumentError, 'the property `name` is required for `Person`')
+          expect(subject.to_h).to eq(unchanged)
+        end
+
+        it 'makes a nested hash indifferent' do
+          subject.replace(name: { first: 'Grace' }, email: 'grace@example.org')
+          expect(subject.name['first']).to eq('Grace')
+        end
+
+        it 'raises for a Trash that is given no translated required property' do
+          trash_class = Class.new(Hashie::Trash) do
+            include extension
+
+            property :first_name, from: :firstName, required: true
+            property :email
+          end
+          trash = trash_class.new(firstName: 'Ada')
+          expect { trash.replace(email: 'ada@example.org') }.to raise_error(
+            ArgumentError, /the property `first_name` is required/
+          )
+          expect(trash.to_h).to eq('first_name' => 'Ada', 'email' => nil)
+          expect(trash.replace('firstName' => 'Grace').to_h).to eq('first_name' => 'Grace', 'email' => nil)
+        end
+      end
+    end
+
+    it 'still replaces the pairs of a hash that is not a Dash' do
+      hash = Hashie::Extensions::IndifferentAccess.inject({ name: 'Ada', age: 36 })
+      expect(hash.replace(name: 'Grace')).to equal(hash)
+      expect(hash).to eq('name' => 'Grace')
+    end
+  end
+
   describe '#to_h' do
     extensions = {
       'Hashie::Extensions::IndifferentAccess' => Hashie::Extensions::IndifferentAccess,
