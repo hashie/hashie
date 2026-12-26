@@ -36,6 +36,7 @@ Any violations of this scheme are considered to be bugs.
 * [#699](https://github.com/hashie/hashie/pull/699): Fixed `to_h` returning each property under both a Symbol and a String key on a `Dash` that includes `IndifferentAccess` - [@dblock](https://github.com/dblock).
 * [#702](https://github.com/hashie/hashie/pull/702): Fixed a `Dash` with `IndifferentAccess` skipping its property checks in `update` and `merge!` when the argument also has indifferent access - [@dblock](https://github.com/dblock).
 * [#705](https://github.com/hashie/hashie/pull/705): Fixed `Dash#replace` dropping a required property without an error. It now raises `ArgumentError` and leaves the `Dash` unchanged. With `IndifferentAccess` or `Coercion` it also restores defaults - [@dblock](https://github.com/dblock).
+* [#701](https://github.com/hashie/hashie/pull/701): Fixed `Mash#transform_keys!` and `Mash#transform_values!` not converting keys and values, and `Mash#transform_keys` raising `ArgumentError` for a hash - [@Ishaan3H](https://github.com/Ishaan3H).
 * Your contribution here.
 
 ### Security
