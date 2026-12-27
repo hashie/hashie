@@ -74,7 +74,8 @@ module Hashie
       private
 
       def _deep_find(key, object = self)
-        _deep_find_all(key, object).first
+        match = DeepLocate._deep_locate_first(key, object)
+        match[key] if match
       end
 
       def _deep_find_all(key, object = self, matches = [])
