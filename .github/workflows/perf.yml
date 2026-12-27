@@ -28,7 +28,7 @@ jobs:
           - { jit: none, report: Interpreter }
           - { jit: yjit, report: YJIT }
           - { jit: zjit, report: ZJIT }
-    uses: sferik/duel-ruby/.github/workflows/duel.yml@fca7cbef433e3d4fa976e1d889bfef14568938cb # v0.4.0
+    uses: sferik/duel-ruby/.github/workflows/duel.yml@ac6e812f1ddf3dfd4fedc4fa1356401a0f5e68b8 # v0.5.0
     permissions:
       contents: read
       pull-requests: read # for the pull request's labels (see c.accept_label)
