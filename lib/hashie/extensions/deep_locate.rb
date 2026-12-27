@@ -23,6 +23,22 @@ module Hashie
         raise ArgumentError, 'stack level too deep searching nested data, which may contain itself'
       end
 
+      # The first Enumerable that #deep_locate would return, or nil. The
+      # search stops there.
+      #
+      # @api private
+      # @example
+      #   books = [{ title: 'Ruby for beginners' }, { title: 'CSS for intermediates' }]
+      #   Hashie::Extensions::DeepLocate._deep_locate_first(:title, books) # => { title: 'Ruby for beginners' }
+      #   Hashie::Extensions::DeepLocate._deep_locate_first(:pages, books) # => nil
+      def self._deep_locate_first(comparator, object)
+        comparator = _construct_key_comparator(comparator, object) unless comparator.respond_to?(:call)
+
+        _deep_locate_first_in(comparator, object)
+      rescue *STACK_OVERFLOW_ERRORS
+        raise ArgumentError, 'stack level too deep searching nested data, which may contain itself'
+      end
+
       # Performs a depth-first search on deeply nested data structures for a
       # given comparator callable and returns each Enumerable, for which the
       # callable returns true for at least one the its elements.
@@ -99,6 +115,30 @@ module Hashie
         result
       end
       private_class_method :_deep_locate
+
+      # Searches in the order of _deep_locate. It keeps no list of matches
+      # and leaves no block early, so that it allocates nothing.
+      def self._deep_locate_first_in(comparator, object)
+        return unless object.is_a?(::Enumerable)
+
+        found = nil
+        if object.is_a?(::Hash)
+          return object if object.any? { |key, value| comparator.call(key, value, object) }
+
+          object.any? { |_key, value| found = _deep_locate_first_in(comparator, value) }
+        elsif object.is_a?(::Array)
+          return object if object.any? { |value| comparator.call(nil, value, object) }
+
+          object.any? { |value| found = _deep_locate_first_in(comparator, value) }
+        elsif !_stream?(object)
+          return object if object.any? { |value| comparator.call(nil, value, object) }
+
+          children = object.respond_to?(:values) ? object.values : object.entries
+          children.any? { |value| found = _deep_locate_first_in(comparator, value) }
+        end
+        found
+      end
+      private_class_method :_deep_locate_first_in
 
       def self._stream?(object)
         object.respond_to?(:rewind) && object.respond_to?(:pos)

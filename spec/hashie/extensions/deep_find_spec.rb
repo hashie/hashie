@@ -39,6 +39,38 @@ describe Hashie::Extensions::DeepFind do
       instance[:self] = instance
       expect { instance.deep_find(:wahoo) }.to raise_error(ArgumentError, /may contain itself/)
     end
+
+    it 'returns a match that comes before a hash that contains itself' do
+      instance[:self] = instance
+      expect(instance.deep_find(:address)).to eq('123 Library St.')
+    end
+
+    it 'does not search past the first match' do
+      rest = Class.new(Hash) do
+        def any?
+          raise 'searched'
+        end
+      end
+      hash = { first: { name: 'Ada' }, rest: rest.new.update(name: 'Grace') }.extend(described_class)
+
+      expect(hash.deep_find(:name)).to eq('Ada')
+      expect { hash.deep_find_all(:name) }.to raise_error('searched')
+    end
+
+    it 'finds the first match when the comparator of another search calls it' do
+      inner = { first: { name: 'Ada' }, second: { name: 'Grace' } }.extend(described_class)
+      outer = { skipped: { id: 1 }, found: { id: 2 } }
+      comparator = ->(key, value, _object) { key == :id && value == 2 && inner.deep_find(:name) == 'Ada' }
+
+      expect(Hashie::Extensions::DeepLocate.deep_locate(comparator, outer)).to eq([{ id: 2 }])
+    end
+
+    it 'returns a nil or false value of the first match' do
+      hash = { first: { name: nil }, second: { name: 'Grace', active: false } }.extend(described_class)
+
+      expect(hash.deep_find(:name)).to be_nil
+      expect(hash.deep_find(:active)).to be false
+    end
   end
 
   describe '#deep_find_all' do

@@ -122,6 +122,11 @@ duel 'DeepFind: every match in 50 nested JSON responses' do
   @hash.deep_find_all('login')
 end
 
+duel 'DeepFind: the first match in 50 nested JSON responses' do
+  once { @hash = DeepHash.new(repositories) }
+  @hash.deep_find('login')
+end
+
 # Rash reorders its patterns by how often they match, once every
 # optimize_every reads. That's turned off, so every iteration does the
 # same work.
