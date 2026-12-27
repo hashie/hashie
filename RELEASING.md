@@ -10,7 +10,7 @@ Before the first automated release, a maintainer must:
 
 1. Create the GitHub environment `release` in `hashie/hashie` and restrict deployment branches to `master`. Hashie uses no required reviewers: collaborators with write access can dispatch releases without an approval gate. Required maintainer reviewers can be configured later if approval is desired.
 2. At [Hashie's trusted publishers](https://rubygems.org/gems/hashie/trusted_publishers), configure repository owner `hashie`, repository `hashie`, workflow filename `release.yml`, environment `release`, and the separate workflow repository owner `dblock` and repository `ruby-gem-release`.
-3. Ensure GitHub Actions has permission to push release commits and `v*` tags. The workflow uses `GITHUB_TOKEN` with `contents: write` and `id-token: write`, and pushes release metadata and the next development version directly to `master`. Remove blocking pull-request requirements if necessary while retaining force-push and deletion protections. This also permits other writers to push directly.
+3. Ensure GitHub Actions has permission to push release commits and `v*` tags. The workflow uses `GITHUB_TOKEN` with `actions: read`, `contents: write`, and `id-token: write`, and pushes release metadata and the next development version directly to `master`. Remove blocking pull-request requirements if necessary while retaining force-push and deletion protections. This also permits other writers to push directly.
 
 These settings are not applied by installing the workflow. Verify them before dispatching. See the upstream [setup and permissions guidance](https://github.com/dblock/ruby-gem-release/blob/master/RELEASING.md#one-time-setup).
 
