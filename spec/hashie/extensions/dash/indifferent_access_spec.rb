@@ -825,4 +825,113 @@ describe Hashie::Extensions::Dash::IndifferentAccess do
     expect(klass.property?('record')).to be true
     expect(klass.new('record' => { 'name' => 'First' }).initial).to eq('F')
   end
+
+  context 'when properties change after a lookup' do
+    let(:klass) do
+      Class.new(Hashie::Dash) do
+        include Hashie::Extensions::Dash::IndifferentAccess
+
+        property :name
+      end
+    end
+
+    before { klass.property?('name') && klass.required?('name') }
+
+    it 'finds a property that is defined later' do
+      expect(klass.property?('age')).to be false
+
+      klass.property :age
+
+      expect(klass.property?('age')).to be true
+      expect(klass.property?(:age)).to be true
+      expect(klass.new('age' => 37)[:age]).to eq(37)
+    end
+
+    it 'finds that a property became required' do
+      klass.property :name, required: true
+
+      expect(klass.required?('name')).to be true
+      expect { klass.new }.to raise_error(ArgumentError, /property `name` is required/)
+    end
+
+    it 'finds a property that the parent class defines later' do
+      child = Class.new(klass)
+      expect(child.property?('age')).to be false
+
+      klass.property :age
+
+      expect(child.property?('age')).to be true
+    end
+
+    it 'keeps the properties of a subclass apart' do
+      child = Class.new(klass) { property :age }
+
+      expect(child.property?('age')).to be true
+      expect(klass.property?('age')).to be false
+    end
+
+    it 'finds a translation and a transformation that are defined later' do
+      trash = Class.new(Hashie::Trash) do
+        include Hashie::Extensions::Dash::IndifferentAccess
+
+        property :id
+      end
+      expect(trash.translation_exists?('title')).to be false
+      expect(trash.transformation_exists?('age')).to be false
+
+      trash.property :name, from: :title
+      trash.property :age, transform_with: lambda(&:to_i)
+
+      expect(trash.translation_exists?('title')).to be true
+      expect(trash.transformation_exists?('age')).to be true
+      expect(trash.new('title' => 'Ada', 'age' => '37').to_h).to eq('id' => nil, 'name' => 'Ada', 'age' => 37)
+    end
+  end
+
+  context 'when PropertyTranslation is included after IndifferentAccess' do
+    let(:klass) do
+      Class.new(Hashie::Dash) do
+        include Hashie::Extensions::Dash::IndifferentAccess
+        include Hashie::Extensions::Dash::PropertyTranslation
+
+        property :name, from: :title
+      end
+    end
+
+    it 'does not take the other form of a translated key for a property' do
+      expect(klass.property?('title')).to be false
+      expect { klass.new('title' => 'Ada') }.to raise_error(NoMethodError, /property `title` is not defined/)
+    end
+  end
+
+  context 'when the class is frozen' do
+    let(:klass) do
+      Class.new(Hashie::Dash) do
+        include Hashie::Extensions::Dash::IndifferentAccess
+
+        property :name, required: true
+      end.freeze
+    end
+
+    it 'finds its properties' do
+      expect(klass.property?('name')).to be true
+      expect(klass.required?('name')).to be true
+      expect(klass.new('name' => 'Ada')[:name]).to eq('Ada')
+    end
+  end
+
+  context 'without PropertyTranslation' do
+    let(:klass) do
+      Class.new(Hashie::Dash) do
+        include Hashie::Extensions::Dash::IndifferentAccess
+
+        property :name
+      end
+    end
+
+    it 'has no translations and no transformations' do
+      expect(klass.translation_exists?('name')).to be false
+      expect(klass.transformation_exists?('name')).to be false
+    end
+  end
 end
