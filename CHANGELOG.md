@@ -18,6 +18,7 @@ Any violations of this scheme are considered to be bugs.
 * [#712](https://github.com/hashie/hashie/pull/712): Pinned GitHub Actions to commit SHAs - [@dblock](https://github.com/dblock).
 * [#712](https://github.com/hashie/hashie/pull/712): Updated danger-pr-comment to 0.4.0 - [@dblock](https://github.com/dblock).
 * [#709](https://github.com/hashie/hashie/pull/709): Updated Duel to 0.5.0, the gem and the reusable workflows that the Perf workflows call. A change to `gemfiles/duel.gemfile` now runs the benchmarks - [@dblock](https://github.com/dblock).
+* [#716](https://github.com/hashie/hashie/pull/716): A `Dash` or `Trash` with `IndifferentAccess` looks up its properties in a set of names that each class keeps, instead of comparing every property on each read and write - [@dblock](https://github.com/dblock).
 * Your contribution here.
 
 ### Deprecated
@@ -42,6 +43,7 @@ Any violations of this scheme are considered to be bugs.
 * [#707](https://github.com/hashie/hashie/pull/707): Fixed `Mash#reject`, `Mash#transform_values` and `Mash#transform_keys` raising `NoMethodError` without a block. They now return an `Enumerator` - [@vikashagarwal](https://github.com/vikashagarwal).
 * [#714](https://github.com/hashie/hashie/pull/714): Fixed the release workflow missing the `actions: read` permission that ruby-gem-release needs since 0.11.0 - [@dblock](https://github.com/dblock).
 * [#692](https://github.com/hashie/hashie/pull/692): Fixed `IndifferentAccess#merge` and `#merge!` not calling their block for a Symbol key that matches a stored key, and `#update` ignoring its block, returning its argument instead of the receiver and accepting only one hash - [@cleoanka](https://github.com/cleoanka).
+* [#716](https://github.com/hashie/hashie/pull/716): Fixed a `Trash` with `IndifferentAccess` not finding a translation that is defined after the first lookup, in the class or in its parent - [@dblock](https://github.com/dblock).
 * Your contribution here.
 
 ### Security
