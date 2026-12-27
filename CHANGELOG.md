@@ -20,6 +20,7 @@ Any violations of this scheme are considered to be bugs.
 * [#709](https://github.com/hashie/hashie/pull/709): Updated Duel to 0.5.0, the gem and the reusable workflows that the Perf workflows call. A change to `gemfiles/duel.gemfile` now runs the benchmarks - [@dblock](https://github.com/dblock).
 * [#716](https://github.com/hashie/hashie/pull/716): A `Dash` or `Trash` with `IndifferentAccess` looks up its properties in a set of names that each class keeps, instead of comparing every property on each read and write - [@dblock](https://github.com/dblock).
 * [#717](https://github.com/hashie/hashie/pull/717): `MethodAccessWithOverride` checks a key against the object's methods without building the list of all of them, in `new` and in method writers - [@dblock](https://github.com/dblock).
+* [#718](https://github.com/hashie/hashie/pull/718): `Dash#to_h` fills one `Hash` instead of building an `Array` for each property, with and without `IndifferentAccess` - [@dblock](https://github.com/dblock).
 * Your contribution here.
 
 ### Deprecated
