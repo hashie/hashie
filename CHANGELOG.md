@@ -22,6 +22,7 @@ Any violations of this scheme are considered to be bugs.
 * [#717](https://github.com/hashie/hashie/pull/717): `MethodAccessWithOverride` checks a key against the object's methods without building the list of all of them, in `new` and in method writers - [@dblock](https://github.com/dblock).
 * [#718](https://github.com/hashie/hashie/pull/718): `Dash#to_h` fills one `Hash` instead of building an `Array` for each property, with and without `IndifferentAccess` - [@dblock](https://github.com/dblock).
 * [#719](https://github.com/hashie/hashie/pull/719): `DeepFind#deep_find` stops at the first match instead of searching everything. An error that the rest of the search would raise, such as the `ArgumentError` for a hash that contains itself, is no longer raised - [@dblock](https://github.com/dblock).
+* [#720](https://github.com/hashie/hashie/pull/720): `MethodReader`, `MethodWriter`, `MethodQuery` and `MethodOverridingWriter` read the method name without copying it or matching a `Regexp`, which halves their allocations - [@dblock](https://github.com/dblock).
 * Your contribution here.
 
 ### Deprecated

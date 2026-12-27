@@ -15,6 +15,11 @@ class IndifferentHash < Hash
   include Hashie::Extensions::IndifferentAccess
 end
 
+class MethodHash < Hash
+  include Hashie::Extensions::MergeInitializer
+  include Hashie::Extensions::MethodAccess
+end
+
 class OverridingHash < Hash
   include Hashie::Extensions::MethodAccessWithOverride
 end
@@ -180,4 +185,12 @@ duel 'MethodAccessWithOverride: write keys as methods' do
   once { @hash = OverridingHash.new(repository.slice('id', 'name', 'size')) }
   @hash.name = 'Hello-World'
   @hash.size = 108
+end
+
+duel 'MethodAccess: read, write and query keys as methods' do
+  once { @hash = MethodHash.new(repository.slice('id', 'name', 'full_name')) }
+  @hash.name
+  @hash.full_name
+  @hash.name = 'Hello-World'
+  @hash.id?
 end
