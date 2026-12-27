@@ -3,6 +3,8 @@
 Duel.configure do |c|
   c.benchmarks = 'benchmarks/**/*_benchmark.rb'
   c.watch += ['Gemfile']
+  # A Duel update should run the benchmarks too.
+  c.watch += ['gemfiles/duel.gemfile']
   c.comment = :results
   # Two at once on GitHub's 4-CPU runners failed identical code.
   c.jobs = 1
