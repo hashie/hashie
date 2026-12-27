@@ -123,6 +123,11 @@ duel 'Dash#to_h: set properties and defaults' do
   @dash.to_h
 end
 
+duel 'Dash#to_h: with IndifferentAccess' do
+  once { @dash = IndifferentRepositoryDash.new(repository.slice('id', 'name', 'full_name')) }
+  @dash.to_h
+end
+
 duel 'Dash#merge: two properties' do
   once { @dash = RepositoryDash.new(repository_attributes(:id, :name, :full_name, :description)) }
   @dash.merge(description: 'A first repository', stargazers_count: 81)

@@ -263,9 +263,10 @@ module Hashie
     #   klass.new.to_h # => { name: nil }
     #   klass.new.to_h.class # => Hash
     def to_h
-      defaults = self.class.properties.to_h { |prop| [prop, self.class.defaults[prop]] }
-
-      defaults.merge(self)
+      defaults = self.class.defaults
+      result = {}
+      self.class.properties.each { |prop| result[prop] = defaults[prop] }
+      result.update(self)
     end
     # @example Convert a Dash to a plain hash
     #   klass = Class.new(Hashie::Dash) { property :name }

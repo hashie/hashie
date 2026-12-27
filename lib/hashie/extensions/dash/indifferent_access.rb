@@ -60,7 +60,9 @@ module Hashie
           #   end
           #   klass.new(age: 37).to_h # => {'name' => 'Ada', 'age' => 37}
           def to_h
-            super.to_h { |key, value| [Hashie::Extensions::IndifferentAccess.convert_key(key), value] }
+            result = {}
+            super.each_pair { |key, value| result[Hashie::Extensions::IndifferentAccess.convert_key(key)] = value }
+            result
           end
         end
         include InstanceMethods
