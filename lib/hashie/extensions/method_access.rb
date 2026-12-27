@@ -204,10 +204,20 @@ module Hashie
     #   hash.size # => 'large'
     #   hash.__size # => 1
     module RedefineMethod
+      # A key may replace `class` or `singleton_methods` on the object.
+      alias _class class
+      alias _singleton_methods singleton_methods
+
+      private :_class, :_singleton_methods
+
       private
 
       def _method?(name)
-        methods.map(&:to_s).include?(name)
+        # No method has a name that is not valid in its encoding.
+        return false unless name.valid_encoding?
+
+        # Without building the list of every method the object has.
+        _class.method_defined?(name) || _singleton_methods.include?(name.to_sym)
       end
 
       def _redefine_method(method_name)
