@@ -15,6 +15,8 @@ Any violations of this scheme are considered to be bugs.
 ### Changed
 
 * [#703](https://github.com/hashie/hashie/pull/703): Ask contributors to put the pull request number in their changelog entry in the first commit - [@dblock](https://github.com/dblock).
+* [#712](https://github.com/hashie/hashie/pull/712): Pinned GitHub Actions to commit SHAs - [@dblock](https://github.com/dblock).
+* [#712](https://github.com/hashie/hashie/pull/712): Updated danger-pr-comment to 0.4.0 - [@dblock](https://github.com/dblock).
 * Your contribution here.
 
 ### Deprecated
