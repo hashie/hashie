@@ -15,6 +15,10 @@ class IndifferentHash < Hash
   include Hashie::Extensions::IndifferentAccess
 end
 
+class OverridingHash < Hash
+  include Hashie::Extensions::MethodAccessWithOverride
+end
+
 class DeepHash < Hash
   include Hashie::Extensions::MergeInitializer
   include Hashie::Extensions::DeepFetch
@@ -160,4 +164,15 @@ duel 'IndifferentAccess#merge!: resolve a conflict with an indifferent hash with
     @other = IndifferentHash.new(stargazers_count: 81)
   end
   @hash.merge!(@other) { |_key, _old, new| new }
+end
+
+duel 'MethodAccessWithOverride.new: a flat Hash' do
+  once { @attributes = repository.slice('id', 'name', 'full_name', 'description', 'size').freeze }
+  OverridingHash.new(@attributes)
+end
+
+duel 'MethodAccessWithOverride: write keys as methods' do
+  once { @hash = OverridingHash.new(repository.slice('id', 'name', 'size')) }
+  @hash.name = 'Hello-World'
+  @hash.size = 108
 end
