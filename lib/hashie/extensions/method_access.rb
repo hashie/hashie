@@ -34,7 +34,7 @@ module Hashie
       #   hash.respond_to?(:name) # => true
       #   hash.respond_to?(:missing) # => false
       def respond_to_missing?(name, include_private = false)
-        return true if key?(name.to_s) || key?(name.to_sym)
+        return true if key?(name) || key?(name.is_a?(Symbol) ? name.name : name.to_sym)
 
         super
       end
@@ -47,10 +47,10 @@ module Hashie
         if key?(name)
           self[name]
         else
-          sname = name.to_s
+          sname = name.is_a?(Symbol) ? name.name : name.to_s
           if key?(sname)
             self[sname]
-          elsif sname[-1] == '?'
+          elsif sname.end_with?('?')
             kname = sname[0..-2]
             key?(kname) || key?(kname.to_sym)
           else
@@ -83,7 +83,7 @@ module Hashie
       #   hash.respond_to?(:name=) # => true
       #   hash.respond_to?(:name) # => false
       def respond_to_missing?(name, include_private = false)
-        return true if name.to_s =~ /=$/
+        return true if (name.is_a?(Symbol) ? name.name : name.to_s).end_with?('=')
 
         super
       end
@@ -93,7 +93,8 @@ module Hashie
       #   hash.name = 'Ada'
       #   hash # => { 'name' => 'Ada' }
       def method_missing(name, *args)
-        return self[convert_key(Regexp.last_match[1])] = args.first if args.size == 1 && name.to_s =~ /(.*)=$/
+        sname = name.is_a?(Symbol) ? name.name : name.to_s
+        return self[convert_key(sname[0..-2])] = args.first if args.size == 1 && sname.end_with?('=')
 
         super
       end
@@ -166,11 +167,11 @@ module Hashie
       end
 
       def _key_from_query_method(query_method)
-        query_method.to_s[0..-2]
+        (query_method.is_a?(Symbol) ? query_method.name : query_method.to_s)[0..-2]
       end
 
       def _query_method?(name)
-        name.to_s.end_with?('?')
+        (name.is_a?(Symbol) ? name.name : name.to_s).end_with?('?')
       end
     end
 
@@ -270,8 +271,9 @@ module Hashie
       #   hash.size # => 'large'
       #   hash.__size # => 1
       def method_missing(name, *args)
-        if args.size == 1 && name.to_s =~ /(.*)=$/
-          key = Regexp.last_match[1]
+        sname = name.is_a?(Symbol) ? name.name : name.to_s
+        if args.size == 1 && sname.end_with?('=')
+          key = sname[0..-2]
           _redefine_method(key) if _method?(key) && !_already_overridden?(key)
           return self[convert_key(key)] = args.first
         end
@@ -284,7 +286,7 @@ module Hashie
       #   hash = {}.extend(Hashie::Extensions::MethodOverridingWriter)
       #   hash.respond_to?(:size=) # => true
       def respond_to_missing?(name, include_private = false)
-        return true if name.to_s.end_with?('=')
+        return true if (name.is_a?(Symbol) ? name.name : name.to_s).end_with?('=')
 
         super
       end

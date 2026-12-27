@@ -145,6 +145,34 @@ describe Hashie::Extensions::MethodAccess do
   end
 end
 
+describe Hashie::Extensions::MethodAccess, '#method_missing' do
+  subject { klass.new }
+
+  let(:klass) { Class.new(Hash) { include Hashie::Extensions::MethodAccess } }
+
+  it 'raises NoMethodError with the name of the missing method' do
+    expect { subject.missing }.to raise_error(NoMethodError) { |error| expect(error.name).to eq(:missing) }
+    expect { subject.missing(1, 2) }.to raise_error(NoMethodError) { |error| expect(error.name).to eq(:missing) }
+  end
+
+  it 'writes a key that ends with an equals sign' do
+    subject.public_send(:'name==', 'Ada')
+
+    expect(subject).to eq('name=' => 'Ada')
+  end
+
+  it 'takes a String for the method name' do
+    subject['name'] = 'Ada'
+
+    expect(subject.respond_to?('name')).to be true
+    expect(subject.respond_to?('name?')).to be true
+    expect(subject.respond_to?('name=')).to be true
+    expect(subject.method_missing('name')).to eq('Ada')
+    expect(subject.method_missing('name?')).to be true
+    expect(subject.method_missing('age=', 37)).to eq(37)
+  end
+end
+
 describe Hashie::Extensions::MethodOverridingWriter do
   class OverridingHash < Hash
     include Hashie::Extensions::MethodOverridingWriter
