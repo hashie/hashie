@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-describe Hashie::Mash do
+describe Hashie::Mash, :exclusive do
   subject { described_class.new }
 
   include_context 'with a logger'

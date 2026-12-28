@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Hashie do
-  describe '.logger' do
+  describe '.logger', :exclusive do
     include_context 'with a logger'
 
     it 'is available via an accessor' do

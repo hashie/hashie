@@ -11,6 +11,8 @@ if RUBY_ENGINE == 'ruby' && Gem::Version.new(RUBY_VERSION) >= Gem::Version.new('
   HashieReleasePreparation.workflow.install_tasks
 end
 
+# Ahead of the RSpec task, which otherwise starts the original rspec, only to start over with fast_rspec.
+require 'fast_rspec' if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new('3.2')
 require 'rspec/core/rake_task'
 RSpec::Core::RakeTask.new do |spec|
   spec.pattern = 'spec/**/*_spec.rb'

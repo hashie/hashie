@@ -39,6 +39,8 @@ Ensure that you can build the project and run tests.
 bundle exec rake
 ```
 
+The specs run on [fast_rspec](https://github.com/developerz-ai/fast_rspec) on Ruby 3.2 and later. It takes the place of `rspec` and `simplecov`, and runs the suite on every core. The commands stay the same. Ruby 3.0 and 3.1 run the same specs on RSpec. `FAST_RSPEC_WORKERS=1` runs the suite in one process, for a debugger. CI sets `FAST_RSPEC_CONFIRM=0`, so that a spec that fails beside others and passes alone still fails.
+
 CI reports code coverage to Coveralls. Coverage excludes `spec/` and `script/`; their tests and executable examples still run.
 
 #### Benchmark

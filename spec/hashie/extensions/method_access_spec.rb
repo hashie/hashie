@@ -235,7 +235,7 @@ describe Hashie::Extensions::MethodAccessWithOverride do
     expect((klass.ancestors & mod_list).size).to eq 4
   end
 
-  context 'when included in a Mash subclass' do
+  context 'when included in a Mash subclass', :exclusive do
     subject(:mash) { mash_class.new }
 
     include_context 'with a logger'

@@ -28,8 +28,13 @@ group :test do
   gem 'danger-pr-comment', require: false
   gem 'danger-toc', require: false
   gem 'rake'
-  gem 'rspec', '~> 3'
+  # fast_rspec takes the place of RSpec and of the coverage gem. It needs Ruby 3.2.
+  if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new('3.2')
+    gem 'fast_rspec', '~> 1.2'
+  else
+    gem 'rspec', '~> 3'
+    gem 'simplecov'
+  end
   gem 'rspec-pending_for', '~> 0.1'
-  gem 'simplecov'
   gem 'simplecov-lcov', require: false
 end

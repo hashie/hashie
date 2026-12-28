@@ -28,7 +28,7 @@ RSpec.describe Hashie::Extensions::Mash::PermissiveRespondTo do
     expect { foo.b }.not_to raise_error
   end
 
-  context 'warnings' do
+  context 'warnings', :exclusive do
     include_context 'with a logger'
 
     it 'does not log a collision when setting normal keys' do

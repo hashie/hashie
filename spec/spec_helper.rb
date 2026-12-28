@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+# First, ahead of the RSpec that other gems bring into the bundle. The Gemfile has it from Ruby 3.2.
+require 'fast_rspec' if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new('3.2')
+
 if ENV['CI']
   require 'simplecov'
   require 'simplecov-lcov'
