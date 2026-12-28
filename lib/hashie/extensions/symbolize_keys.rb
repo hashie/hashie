@@ -41,8 +41,8 @@ module Hashie
         self
       end
 
-      # Returns a shallow copy with keys recursively converted to symbols.
-      # Nested hashes and arrays are shared with the original and are modified.
+      # Returns a copy with keys recursively converted to symbols.
+      # Nested hashes and arrays are copied too, so the original is not modified.
       #
       # @example Copy a flat hash without modifying the original
       #   test = { 'abc' => 'def' }
@@ -50,14 +50,14 @@ module Hashie
       #   test.symbolize_keys # => { abc: 'def' }
       #   test # => { 'abc' => 'def' }
       #
-      # @example Nested values are shared, not deep copied
+      # @example Nested hashes and arrays are not modified
       #   test = { 'abc' => [{ 'def' => 'value' }] }
       #   test.extend(Hashie::Extensions::SymbolizeKeys)
       #   test.symbolize_keys # => { abc: [{ def: 'value' }] }
-      #   test # => { 'abc' => [{ def: 'value' }] }
+      #   test # => { 'abc' => [{ 'def' => 'value' }] }
       #
       # @api public
-      # @return [Hash] a shallow copy with symbolized keys
+      # @return [Hash] a copy with symbolized keys
       def symbolize_keys
         SymbolizeKeys.symbolize_keys(self)
       end
@@ -80,6 +80,20 @@ module Hashie
           end
         end
         private :_symbolize_keys_recursively!
+
+        # Copies nested hashes and arrays with their keys converted.
+        # @api private
+        def _symbolize_keys_recursively(object)
+          case object
+          when ::Array
+            object.dup.map! { |i| _symbolize_keys_recursively(i) }
+          when ::Hash
+            symbolize_keys(object)
+          else
+            object
+          end
+        end
+        private :_symbolize_keys_recursively
 
         # Whether the hash already has symbolize_keys!, so it needn't be extended.
         # Checking with respond_to? would make YJIT discard its compiled code
@@ -110,8 +124,8 @@ module Hashie
           hash
         end
 
-        # Returns a shallow copy of a hash with recursively symbolized keys.
-        # Nested hashes and arrays are shared with the original and are modified.
+        # Returns a copy of a hash with recursively symbolized keys.
+        # Nested hashes and arrays are copied too, so the original is not modified.
         #
         # @example Copy keys through Hashie's module function
         #   test = { 'abc' => 'def' }
@@ -120,9 +134,14 @@ module Hashie
         #
         # @api public
         # @param [Hash] hash
-        # @return [Hash] a shallow copy with symbolized keys
+        # @return [Hash] a copy with symbolized keys
         def symbolize_keys(hash)
-          symbolize_keys!(hash.dup)
+          copy = hash.dup
+          copy.extend(Hashie::Extensions::SymbolizeKeys) unless _symbolize_keys_defined?(copy)
+          hash.each_key do |k|
+            copy[convert_key(k)] = _symbolize_keys_recursively(copy.delete(k))
+          end
+          copy
         end
 
         private

@@ -22,6 +22,20 @@ Pass every required property to `replace`. The same applies to a `Dash` that inc
 
 See [#705](https://github.com/hashie/hashie/pull/705) for more information.
 
+#### stringify_keys and symbolize_keys copy nested hashes and arrays
+
+`stringify_keys` and `symbolize_keys` no longer change the hashes and arrays nested in the receiver. Before, only the top level was copied, and the nested hashes of the receiver were converted too.
+
+```ruby
+hash = { a: { b: 1 } }
+Hashie.stringify_keys(hash) # => { 'a' => { 'b' => 1 } }
+hash # => { a: { b: 1 } }
+```
+
+Use the result, or call `stringify_keys!` or `symbolize_keys!` to convert the receiver in place.
+
+See [#722](https://github.com/hashie/hashie/pull/722) for more information.
+
 ### Upgrading to 6.1.0
 
 #### Mash#prefix_method? is deprecated
