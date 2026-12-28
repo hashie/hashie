@@ -40,8 +40,8 @@ module Hashie
         self
       end
 
-      # Returns a shallow copy with all keys recursively converted to strings.
-      # Nested hashes and arrays are shared with the original and are modified.
+      # Returns a copy with all keys recursively converted to strings.
+      # Nested hashes and arrays are copied too, so the original is not modified.
       #
       # @example Copy a flat hash without modifying the original
       #   test = { abc: 'def' }
@@ -49,14 +49,14 @@ module Hashie
       #   test.stringify_keys # => { 'abc' => 'def' }
       #   test # => { abc: 'def' }
       #
-      # @example Nested values are shared, not deep copied
+      # @example Nested hashes and arrays are not modified
       #   test = { abc: [{ def: 'value' }] }
       #   test.extend(Hashie::Extensions::StringifyKeys)
       #   test.stringify_keys # => { 'abc' => [{ 'def' => 'value' }] }
-      #   test # => { abc: [{ 'def' => 'value' }] }
+      #   test # => { abc: [{ def: 'value' }] }
       #
       # @api public
-      # @return [Hash] a shallow copy with stringified keys
+      # @return [Hash] a copy with stringified keys
       def stringify_keys
         StringifyKeys.stringify_keys(self)
       end
@@ -79,6 +79,20 @@ module Hashie
           end
         end
         private :_stringify_keys_recursively!
+
+        # Copies nested hashes and arrays with their keys converted.
+        # @api private
+        def _stringify_keys_recursively(object)
+          case object
+          when ::Array
+            object.dup.map! { |i| _stringify_keys_recursively(i) }
+          when ::Hash
+            stringify_keys(object)
+          else
+            object
+          end
+        end
+        private :_stringify_keys_recursively
 
         # Whether the hash already has stringify_keys!, so it needn't be extended.
         # Checking with respond_to? would make YJIT discard its compiled code
@@ -109,8 +123,8 @@ module Hashie
           hash
         end
 
-        # Returns a shallow copy of a hash with recursively stringified keys.
-        # Nested hashes and arrays are shared with the original and are modified.
+        # Returns a copy of a hash with recursively stringified keys.
+        # Nested hashes and arrays are copied too, so the original is not modified.
         #
         # @example Copy keys through Hashie's module function
         #   test = { abc: 'def' }
@@ -119,9 +133,14 @@ module Hashie
         #
         # @api public
         # @param [Hash] hash
-        # @return [Hash] a shallow copy with stringified keys
+        # @return [Hash] a copy with stringified keys
         def stringify_keys(hash)
-          stringify_keys!(hash.dup)
+          copy = hash.dup
+          copy.extend(Hashie::Extensions::StringifyKeys) unless _stringify_keys_defined?(copy)
+          hash.each_key do |k|
+            copy[k.to_s] = _stringify_keys_recursively(copy.delete(k))
+          end
+          copy
         end
       end
 

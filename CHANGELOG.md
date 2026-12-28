@@ -50,6 +50,7 @@ Any violations of this scheme are considered to be bugs.
 * [#716](https://github.com/hashie/hashie/pull/716): Fixed a `Trash` with `IndifferentAccess` not finding a translation that is defined after the first lookup, in the class or in its parent - [@dblock](https://github.com/dblock).
 * [#717](https://github.com/hashie/hashie/pull/717): Fixed `MethodAccessWithOverride` raising `NoMethodError` for the keys that follow a `methods` key - [@dblock](https://github.com/dblock).
 * [#711](https://github.com/hashie/hashie/pull/711): Fixed `Dash#replace` so it evaluates Proc defaults for omitted properties and checks required properties against the resulting values - [@akzarma](https://github.com/akzarma).
+* [#722](https://github.com/hashie/hashie/pull/722): Fixed `stringify_keys` and `symbolize_keys` converting the nested hashes of the receiver in place - [@handcraftedbygod](https://github.com/handcraftedbygod).
 * Your contribution here.
 
 ### Security
