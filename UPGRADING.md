@@ -34,6 +34,8 @@ hash # => { a: { b: 1 } }
 
 Use the result, or call `stringify_keys!` or `symbolize_keys!` to convert the receiver in place.
 
+A nested hash that was extended with a module, such as `Hashie::Extensions::MethodReader`, loses that module in the result, because `dup` does not copy it. Extend it again in the result, or use a `Hash` subclass that includes the module.
+
 See [#722](https://github.com/hashie/hashie/pull/722) for more information.
 
 ### Upgrading to 6.1.0
