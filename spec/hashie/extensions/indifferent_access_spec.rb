@@ -606,4 +606,18 @@ describe Hashie::Extensions::IndifferentAccess do
 
     it_behaves_like 'hash with indifferent access'
   end
+
+  it 'finds a pair with assoc by either key type' do
+    hash = described_class.inject(a: 1)
+
+    expect(hash.assoc(:a)).to eq(['a', 1])
+    expect(hash.assoc('a')).to eq(['a', 1])
+  end
+
+  it 'returns nil from assoc for a missing key' do
+    hash = described_class.inject(a: 1)
+
+    expect(hash.assoc(:b)).to be_nil
+    expect(hash.assoc('b')).to be_nil
+  end
 end

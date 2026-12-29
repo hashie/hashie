@@ -1556,4 +1556,26 @@ describe Hashie::Mash do
       end
     end
   end
+
+  it 'finds a pair with assoc by either key type' do
+    mash = described_class.new(a: 1)
+
+    expect(mash.assoc(:a)).to eq(['a', 1])
+    expect(mash.assoc('a')).to eq(['a', 1])
+  end
+
+  it 'returns nil from assoc for a missing key' do
+    mash = described_class.new(a: 1)
+
+    expect(mash.assoc(:b)).to be_nil
+    expect(mash.assoc('b')).to be_nil
+  end
+
+  it 'returns the original key from assoc with KeepOriginalKeys' do
+    klass = Class.new(described_class) { include Hashie::Extensions::Mash::KeepOriginalKeys }
+    mash = klass.new(a: 1)
+
+    expect(mash.assoc(:a)).to eq([:a, 1])
+    expect(mash.assoc('a')).to eq([:a, 1])
+  end
 end
