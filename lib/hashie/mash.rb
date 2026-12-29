@@ -287,6 +287,12 @@ module Hashie
       super(*keys.map { |key| convert_key(key) }, &blk)
     end
 
+    # @example Look up a pair using either key form
+    #   Hashie::Mash.new(name: 'Ada').assoc(:name) # => ['name', 'Ada']
+    def assoc(key)
+      super(convert_key(key))
+    end
+
     # Returns a new instance of the class it was called on, using its keys as
     # values, and its values as keys. The new values and keys will always be
     # strings.

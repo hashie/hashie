@@ -208,6 +208,13 @@ module Hashie
         super(*keys.map { |key| convert_key(key) }, &block)
       end
 
+      # @example Look up a pair using either key type
+      #   hash = Hashie::Extensions::IndifferentAccess.inject({ name: 'Ada' })
+      #   hash.assoc(:name) # => ['name', 'Ada']
+      def assoc(key)
+        super(convert_key(key))
+      end
+
       # @example Identify an indifferent hash
       #   hash = Hashie::Extensions::IndifferentAccess.inject({})
       #   hash.indifferent_access? # => true

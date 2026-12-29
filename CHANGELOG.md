@@ -51,6 +51,7 @@ Any violations of this scheme are considered to be bugs.
 * [#717](https://github.com/hashie/hashie/pull/717): Fixed `MethodAccessWithOverride` raising `NoMethodError` for the keys that follow a `methods` key - [@dblock](https://github.com/dblock).
 * [#711](https://github.com/hashie/hashie/pull/711): Fixed `Dash#replace` so it evaluates Proc defaults for omitted properties and checks required properties against the resulting values - [@akzarma](https://github.com/akzarma).
 * [#722](https://github.com/hashie/hashie/pull/722): Fixed `stringify_keys` and `symbolize_keys` converting the nested hashes of the receiver in place - [@handcraftedbygod](https://github.com/handcraftedbygod).
+* [#725](https://github.com/hashie/hashie/pull/725): Fixed `Mash#assoc` and `IndifferentAccess#assoc` not converting their key - [@EZA2405](https://github.com/EZA2405).
 * Your contribution here.
 
 ### Security
