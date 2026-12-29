@@ -17,6 +17,11 @@ describe Array do
       expect(array.dig('0')).to eq(:a)
     end
 
+    it 'reads a string index with a leading zero as decimal' do
+      expect(Hashie::Array.new((0..10).to_a).dig('010')).to eq(10)
+      expect(Hashie::Array.new((0..9).to_a).dig('08')).to eq(8)
+    end
+
     it 'works with a numeric index' do
       expect(array.dig(1)).to eq(:b)
     end
