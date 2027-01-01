@@ -13,6 +13,7 @@ activesupport's
 acyclic
 ada
 aflansburg
+ahad
 aiden
 akzarma
 aliasesnotenabled
@@ -183,6 +184,7 @@ hashie's
 hashieintegrationtest
 hashiereleasepreparation
 hashwithindifferentaccess
+hossin
 html
 httpserver
 ignoreundeclared

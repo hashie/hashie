@@ -170,6 +170,19 @@ describe Hashie::Extensions::DeepMerge do
       expect(receiver.deep_merge(incoming, &block)).to eq expected_hash
     end
 
+    %i[deep_merge deep_merge!].each do |operation|
+      it "calls the block when an incoming hash replaces another value with #{operation}" do
+        calls = []
+        result = receiver.public_send(operation, a: { a1: 1 }, c: { c1: { c2: 2 } }) do |key, this_val, other_val|
+          calls << [key, this_val, other_val]
+          this_val
+        end
+
+        expect(calls).to eq [[:a, 100, { a1: 1 }], [:c1, 100, { c2: 2 }]]
+        expect(result).to eq(a: 100, b: 200, c: { c1: 100 })
+      end
+    end
+
     context 'preserving incoming hash types' do
       let(:preserving_class) { DeepMergeHash }
       let(:source_class) do
