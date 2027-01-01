@@ -16,7 +16,7 @@ permissions:
 jobs:
   release:
     if: github.repository == 'hashie/hashie' && github.ref == 'refs/heads/master'
-    uses: dblock/ruby-gem-release/.github/workflows/release.yml@b085cb35e82fd208f2bd4b0da33bed5cac80769b # v0.11.0
+    uses: dblock/ruby-gem-release/.github/workflows/release.yml@b5352ba558b8d509cc5ab3146a6ecd68da4b9a31 # v0.12.0
     with:
       ruby-version: '3.3'
       version: ${{ inputs.version }}
