@@ -78,6 +78,11 @@ describe Hashie::Rash do
     expect(subject.fetch(1_000_000, 'op')).to eq 'op'
   end
 
+  it 'gives a default value of nil or false' do
+    expect(subject.fetch(1_000_000, nil)).to be_nil
+    expect(subject.fetch(1_000_000, false)).to be false
+  end
+
   it 'responds to hash methods' do
     expect(subject.respond_to?(:to_a)).to be true
     expect(subject.methods).not_to include(:to_a)

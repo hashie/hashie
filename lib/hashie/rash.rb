@@ -97,6 +97,7 @@ module Hashie
     #   rash = Hashie::Rash.new(/^user/ => 'profile')
     #   rash.fetch('user/1') # => 'profile'
     #   rash.fetch('missing', 'fallback') # => 'fallback'
+    #   rash.fetch('missing', nil) # => nil
     #   rash.fetch('missing') { |key| "unknown: #{key}" } # => 'unknown: missing'
     #
     # @example Raise for an unmatched key without a fallback
@@ -119,7 +120,7 @@ module Hashie
 
       if block_given?
         yield key
-      elsif default
+      elsif args.length == 2
         default
       else
         raise KeyError, "key not found: `#{key.inspect}`"
