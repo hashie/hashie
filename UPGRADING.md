@@ -38,6 +38,21 @@ A nested hash that was extended with a module, such as `Hashie::Extensions::Meth
 
 See [#722](https://github.com/hashie/hashie/pull/722) for more information.
 
+#### DeepMerge calls the block when a hash replaces another value
+
+`deep_merge` and `deep_merge!` from `Hashie::Extensions::DeepMerge` now also call the block when the incoming value is a hash and the existing value is not. Before, the incoming hash replaced the existing value without a call.
+
+```ruby
+hash = { a: 5 }.extend(Hashie::Extensions::DeepMerge)
+hash.deep_merge({ a: { b: 1 } }) { |_key, old, _new| old }
+# before => { a: { b: 1 } }
+# now    => { a: 5 }
+```
+
+A block such as `{ |_key, old, new| old + new }` now raises `TypeError` when a hash replaces a number, so check the types in the block if both can occur. The result of the block is stored as it is. A block that returns the incoming hash stores that hash and not a copy, so return a copy if you change the result later.
+
+See [#727](https://github.com/hashie/hashie/pull/727) for more information.
+
 ### Upgrading to 6.1.0
 
 #### Mash#prefix_method? is deprecated

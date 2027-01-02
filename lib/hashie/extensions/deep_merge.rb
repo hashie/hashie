@@ -56,10 +56,10 @@ module Hashie
           hash[k] =
             if hash.key?(k) && hash[k].is_a?(::Hash) && v.is_a?(::Hash)
               _recursive_merge(hash[k], v, &block)
-            elsif v.is_a?(::Hash)
-              _recursive_merge(v.dup.clear, v, &block)
             elsif hash.key?(k) && block_given?
               yield(k, hash[k], v)
+            elsif v.is_a?(::Hash)
+              _recursive_merge(v.dup.clear, v, &block)
             else
               _deep_dup(v, incoming: true)
             end
