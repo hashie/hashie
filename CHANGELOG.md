@@ -53,6 +53,7 @@ Any violations of this scheme are considered to be bugs.
 * [#722](https://github.com/hashie/hashie/pull/722): Fixed `stringify_keys` and `symbolize_keys` converting the nested hashes of the receiver in place - [@handcraftedbygod](https://github.com/handcraftedbygod).
 * [#725](https://github.com/hashie/hashie/pull/725): Fixed `Mash#assoc` and `IndifferentAccess#assoc` not converting their key - [@EZA2405](https://github.com/EZA2405).
 * [#701](https://github.com/hashie/hashie/pull/701): Fixed `Mash#transform_keys!` and `Mash#transform_values!` not converting keys and values, and `Mash#transform_keys` raising `ArgumentError` for a hash - [@Ishaan3H](https://github.com/Ishaan3H).
+* [#728](https://github.com/hashie/hashie/pull/728): Fixed `Rash#fetch` raising `KeyError` when the default value is `nil` or `false` - [@yuuki4135](https://github.com/yuuki4135).
 * Your contribution here.
 
 ### Security
